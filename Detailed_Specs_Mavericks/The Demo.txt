@@ -1,0 +1,5 @@
+** The Demo **
+
+- Ship something that works end-to-end for at least one realistic usecase—imperfect but functional, defensible, and ready for critique
+- Present your work clearly: architecture diagrams, a live demo, and a candid reflection on what you learned and what you would do differently
+- Evaluate honestly: define metrics, measure them, report failures as openly as successes, and distinguish between anecdote and statistically meaningful improvement

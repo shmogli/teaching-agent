@@ -1,0 +1,12 @@
+** Orchestration **
+
+
+-- You must design an orchestration pattern that routes reasoning to tools, aggregates results, and decides when to stop. Common patterns:
+• ReAct (Reasoning + Acting): the agent reasons in text, then acts via tool calls, then integrates observations back into reasoning.
+• Agentic RAG: the agent iteratively refines a query, retrieves, re-ranks, and synthesizes.
+• Hierarchical multi-agent: a coordinator agent routes to specialist agents (triage agent, reasoning agent, compliance agent).
+• Streaming with feedback loops: observations from tools trigger re-planning or backtracking.
+
+The choice of orchestration pattern must be justified and tested. 
+Create mock tools and run scenario traces to verify the logic flow. 
+Report the number of tool calls, the average reasoning steps, and the time-to-first-action. What is this??? Need more understanding and feedback from Chander/Asif Sir.

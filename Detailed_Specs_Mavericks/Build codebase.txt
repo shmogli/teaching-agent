@@ -1,0 +1,21 @@
+** Build codebase **
+
+- There are five pillars to build this complete solution: mcp tools, DSPy, orchestration, traditional fine-tuning, are necessary but not sufficient. You will apply both GRPO (Group-Relative Policy Optimization) and RLVR (Reward Learning with Verification and Reasoning).
+
+- Take a small model (Qwen-2.5 7B, Llama-3 8B, Phi-3, or Gemma-2 9B), constrain it to a narrow task, instrument a verifiable reward signal, and optimize it with group-relative advantages computed from a small batch of completions. This is must, no escape on this part.
+
+- The Hardware Constraint: All fine-tuning targets small models that fit on a single RTX 5090 with LoRA (Low-Rank Adaptation).
+
+
+- Use DSPy to define prompt signatures, instrument them, and optimize for quality—measuring the delta between optimized and hand-written baseline.
+
+- You must choose at least one prompt-facing component of your agentic system and optimize it with DSPy. Report the delta: how much better is the optimized version than a hand-written baseline? Measure this on a held-out test set.
+
+- must include at least one DSPy signature with measured quality improvement over a hand-written baseline. Report: (1) the baseline prompt, (2) the DSPy optimizer used, (3) the metric, (4) the delta.
+
+-- The metric should show difference in query output for baseline vs DSPy optimized Querries. How do we measure the Delta though? -- We need to explore.
+
+- Know when to fine-tune and how—applying GRPO and RLVR to a small model on a narrow task with a verifiable reward signal, defended by evidence of quality improvement.	
+
+- DSPy optimizes prompts; RLVR optimizes small models. Report delta for each separately. If DSPy gives you +5% accuracy and RLVR gives you +8%, you have earned the right to say:
+“My system is +13% better than the baseline, not because of magic, but because I tuned both the language and the weights.”
