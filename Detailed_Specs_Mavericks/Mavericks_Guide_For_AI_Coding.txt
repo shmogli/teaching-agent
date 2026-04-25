@@ -1,0 +1,110 @@
+** When creating Qdrant Database for following Items **
+
+- Video lectures 1) Asif's vocal explations 2) Asif's whiteboard notes
+- Weekly Summary Notes - Concise summary of a concept explained from Asif's video lectures.
+- Weekly Lesson Plan - For Notes, and for reserach papers and books etc. database
+- 
+
+
+Metadata for each type of data
+
+1. Video Lecture >> Transcribed Audio. Say 50 minutes
+	For Each Chunk of say 2 mins, the Metadata we should have is : Youtube Link, Week Number, Date, Speaker, Section, List of Keywords discussed, Stat time, End Time, If there is any mention of research paper or book that is in the 3rd database, a cross-reference.
+
+2. Video Lecture >> OCR >> Whiteboard notes
+
+	For each whiteboard notes/image : the Metadata we should have is : Youtube Link, Week Number, Date, Speaker, Section, List of Keywords discussed, Stat time, End Time, If there is any mention of research paper or book that is in the 3rd database, a cross-reference.
+
+	Why does Whiteboard Notes/image have start and end time? --> For the video explanation of the concepts discussed in the image.
+
+	If there are equations in the Whiteboard notes, can we use the in-class examples from 1st/2nd week, which generates the handwritten notes into the proper mathematical equations/graphical images.
+
+3. Research Papers and Books etc
+
+	For each Research Paper and Book : the Metadata we should have is : Week Number, Date, List of Keywords discussed, Section of If there is any mention of research paper or book that is in the 3rd database, a cross-reference.
+
+- Measure: can the tool return metadata (week, date, speaker, section, youtube link, )? Are sources properly cited?
+
+
+- If we are going to include Weekly Summaries and Wednesday lab recordings as well, then we do need to add "Day" and "Main Lecture/Lab/Weekly Summary" information in the Json schema.
+
+- If we are going to include Other courses as well, then we need to add "Course Name"
+
+
+- When we are creating transcribed text from Youtube video lectures by providing youtube link to "Whisper", pass on information in the Prompt that this youtube video is for Week X , Date MMDDYY, Video number Y, "Course Name", "Day", "Main Lecture/Lab/Weekly Summary" and ask it to include Week X , Date MMDDYY, Video number Y info in json for each data point.
+
+
+
+You can revisit the relevant part of "Main Lecture/Lab/Weekly Summary" here at youtube link "https://youtu.be/0CsfUgSDd2A?t=3356"
+
+
+
+
+
+
+
+** QDrant Connections and More**
+
+We have Qdrant running on the following hosts, with persistent storage http://10.0.50.90:6333/dashboard (Penrose VM) http://10.0.10.65:6333/dashboard (Bourbaki) http://10.0.10.58:6333/dashboard (Archimedes)
+For e.g. on the archimedes I have docker-compose.yml which maps qdrant storage to host's storage /data/qdrant root@archimedes:~# cat /opt/qdrant/docker-compose.yml services:
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: qdrant
+    restart: unless-stopped
+    ports:
+      - "6333:6333"   # REST API
+      - "6334:6334"   # gRPC
+    volumes:
+      - /data/qdrant/storage:/qdrant/storage
+      - /data/qdrant/snapshots:/qdrant/snapshots
+    environment:
+      - QDRANT__SERVICE__GRPC_PORT=6334
+      - QDRANT__LOG_LEVEL=INFO
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+GPU Cluster Access
+Staff Insight
+A shared GPU cluster (with RTX 5090, RTX 6000, and A100 nodes). The instructors have built sample versions of each project in 2–3 days 
+able for fine-tuning. Submit a compute request in the course Slack; typical approval is overnight. Budget 4–8 hours of GPU time per project for GRPO training on 50–200 examples
+with batch size 4. 
+
+-R is avail--
+(from design to functional prototype).
+This sets the floor for feasibility. Use
+this as a sanity check on scope.
+

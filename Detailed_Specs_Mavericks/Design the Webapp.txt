@@ -1,0 +1,14 @@
+** Design the Webapp **
+
+Saurabh's initial WebApp generation prompt
+
+"Under src/frontend directory create a Next.js/React based polished, production-grade web app with TypeScript and component reusability. The User Interface should display:
+• The user’s query
+• A structured response (formatted as per the Output Contract, Section )
+• Visualizations (concept maps, block diagrams)
+• Source citations with clickable links to lecture timestamps or paper abstracts
+• Follow-up question suggestions
+• Chat history that the agent can reference
+The interface is student-facing, so clarity and responsiveness matter more than visual flash.
+- Implement a button 'Narrate' which reads aloud the on screen output using text-to-speech (TTS) implemented with ElevenLabs API. ElevenLabs API is a High-quality neural TTS with voice cloning. If we record
+a sample of a user reading a paragraph, the model learns to speak in that voice."

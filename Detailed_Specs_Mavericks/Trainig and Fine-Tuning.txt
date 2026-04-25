@@ -1,0 +1,21 @@
+** Trainig and Fine-Tuning **
+
+- The Webapp has a natural, task-specific reward signal. Here is where RLVR lives in Teaching Agent: Tool-call accuracy. Does the agent retrieve the correct course material in response to a student query? Reward is binary: the tool-call sequence either recovered the intended lecture/section, or it did not. Train on a corpus of 100 question–answer pairs drawn from past bootcamp cohorts.
+
+
+
+- Query decomposition signature. The agent’s first step is to decompose a student’s natural-language question into a set of sub-queries for the retrieval system. Baseline: a hand-written prompt. Optimized: DSPy ChainOfThought or MultiChainComparison.
+
+
+- DSPy optimizes prompts; RLVR optimizes small models. Report delta for each separately. 
+- If DSPy gives you +5% accuracy and RLVR gives you +8%, you have earned the right to say: “My system is +13% better than the baseline, not because of magic, but because I tuned both the language and the weights.”
+
+
+
+fine-tuning a small model on a task-specific reward signal. Every project must:
+1. Choose a task-critical component (e.g., tool-call selection, triage prediction, citation ranking).
+2. Design a verifiable reward signal (see RLVR Opportunities section above).
+3. Collect or generate 50–200 training examples for that task.
+4. Fine-tune a small model (Qwen-2.5 7B, Llama-3 8B, Phi-3, Gemma-2 9B) with LoRA.
+5. Apply GRPO (or equivalent group-relative optimization) on a validation set (G= 8 samples per query).
+6. Report: baseline model accuracy, fine-tuned model accuracy, and the magnitude of improvement.

@@ -1,0 +1,25 @@
+** Test our Webapp **
+
+- Test an agentic system using mock objects, stubs, and scenario loops that exercise the full reasoning pipeline **without hitting external services**
+
+- Take a small model, constrain it to a narrow task, instrument a verifiable reward signal, and optimize it with group-relative advantages computed from a small batch of completions. We must demonstrate this loop.
+
+- The tool-call sequence either recovered the intended lecture/section, or it did not. Train on a corpus of 100 question–answer pairs drawn from past bootcamp cohorts.
+
+- You must choose at least one prompt-facing component of your agentic system and optimize it with DSPy. Report the delta: how much better is the optimized version than a hand-written baseline? Measure this on a held-out test set of 100 question-answer pairs.
+
+-- Do we need an option to turn ON/OFF DSPy so that we can measure the Delta??
+
+- Measure: can the tool return metadata (week, date, speaker, section, youtube link and specific timestamp)? Are sources properly cited?
+
+- Evaluate honestly: define metrics, measure them, report failures as openly as successes, and distinguish between anecdote and statistically meaningful improvement
+
+
+
+Evaluation is not a post-hoc checklist. It is embedded in the design.
+You will:
+• Define metrics before you build.
+• Instrument your code to measure every pillar at runtime.
+• Create a test set (held-out, unseen during development).
+• Report both successes and failures. If your system fails on 10% of cases, say so. Diagnose why.
+• Compare your optimized system to a baseline (un-fine-tuned, hand-written prompts, no orchestration). The delta is your evidence.

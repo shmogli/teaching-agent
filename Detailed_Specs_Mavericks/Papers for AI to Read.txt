@@ -1,0 +1,28 @@
+** Papers for AI to Read  **
+
+- so that it does better job with the design.
+
+- Read following papers and form the conceptual backbone for the Webapp.
+
+- Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. The foundational paper on RAG. Essential for the Teaching Agent project. Understand why retrieval matters and how to integrate it with reasoning.
+
+2 Demonstrate-Search-Predict: Composing Retrieval and Language Models for Knowledge-Intensive NLP. DSPy’s spiritual predecessor. Shows how to compose modules and optimize them end-to-end. Read for Pillar 2 (DSPy optimization).
+
+3 Dermatologist-Level Classification of Skin Cancer with Deep
+Neural Networks. The benchmark dataset and task motivation
+for the Village Healer project. Understand the clinical context and
+evaluation methodology.
+
+4 ReAct: Synergizing Reasoning and Acting in Language Models.
+The canonical reference for orchestration architecture. Understand
+the loop: thought, action, observation. Core for Pillar 3.
+
+5 Artificial Intelligence: A Modern Approach (Chapter 16: Learning
+from Rewards). Classical foundation for reinforcement learning.
+Understand policy optimization and value functions before diving
+into GRPO.
+
+6 Google Flood Forecasting: Operational Flood Forecasting at Scale.
+Real-world case study on high-stakes agentic AI. Inspiration for the
+Disaster Nerve Center project. Understand deployment constraints
+and verification.
