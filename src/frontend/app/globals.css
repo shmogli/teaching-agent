@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --bg: 0 0% 100%;
+  --panel: 210 20% 98%;
+  --text: 222 22% 12%;
+  --muted: 220 16% 45%;
+  --border: 214 20% 85%;
+  --accent: 212 95% 45%;
+  --accent2: 152 70% 33%;
+  --warn: 28 92% 45%;
+}
+
+html.dark {
+  color-scheme: dark;
+  --bg: 0 0% 0%;
+  --panel: 0 0% 8%;
+  --text: 0 0% 98%;
+  --muted: 0 0% 72%;
+  --border: 0 0% 22%;
+  --accent: 212 90% 62%;
+  --accent2: 152 64% 44%;
+  --warn: 35 95% 60%;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  color: theme(colors.text);
+  background: theme(colors.bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.prose-tight p {
+  margin: 0.35rem 0;
+}
+
