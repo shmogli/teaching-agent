@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { ChatShell } from "@/components/ChatShell";
 import { MessageComposer } from "@/components/MessageComposer";
 import { ChatHistory } from "@/components/ChatHistory";
@@ -19,16 +19,35 @@ export default function HomePage() {
     }
   ]);
 
+  const [isLoading, setIsLoading] = useState(false);
+  const sessionId = useRef(crypto.randomUUID());
   const lastTurn = turns[turns.length - 1];
 
   const onSend = async (query: string) => {
-    const newTurn: ChatTurn = {
-      id: crypto.randomUUID(),
-      createdAt: Date.now(),
-      userQuery: query,
-      agentOutput: makeDemoAgentOutput({ userQuery: query })
-    };
-    setTurns((prev) => [...prev, newTurn]);
+    setIsLoading(true);
+    try {
+      const res = await fetch("/api/agent/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query, session_id: sessionId.current }),
+      });
+
+      if (!res.ok) throw new Error(`Agent returned ${res.status}`);
+
+      const turn: ChatTurn = await res.json();
+      setTurns((prev) => [...prev, turn]);
+    } catch {
+      // Fall back to demo output so the UI stays usable when the backend is down.
+      const newTurn: ChatTurn = {
+        id: crypto.randomUUID(),
+        createdAt: Date.now(),
+        userQuery: query,
+        agentOutput: makeDemoAgentOutput({ userQuery: query }),
+      };
+      setTurns((prev) => [...prev, newTurn]);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const header = useMemo(() => {
@@ -64,7 +83,7 @@ export default function HomePage() {
               </div>
             </div>
             <div className="p-4">
-              <MessageComposer onSend={onSend} />
+              <MessageComposer onSend={onSend} isLoading={isLoading} />
             </div>
           </div>
 

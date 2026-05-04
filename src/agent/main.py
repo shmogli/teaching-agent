@@ -1,0 +1,38 @@
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+
+from src.agent.orchestrator.pipeline import run_query
+from src.agent.models.output_contract import ChatTurn
+
+app = FastAPI(title="Teaching Agent API", version="0.1.0")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],  # Next.js dev server
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+class ChatRequest(BaseModel):
+    query: str
+    session_id: str | None = None
+
+
+@app.post("/chat", response_model=ChatTurn, response_model_by_alias=True)
+async def chat(request: ChatRequest) -> ChatTurn:
+    """
+    Main endpoint consumed by the Next.js frontend.
+    Accepts a user query, runs the full ReAct pipeline, and returns a
+    structured ChatTurn containing an AgentOutput following the 7-part contract.
+    """
+    if not request.query.strip():
+        raise HTTPException(status_code=422, detail="Query must not be empty.")
+    return await run_query(query=request.query, session_id=request.session_id)
+
+
+@app.get("/health")
+async def health() -> dict:
+    return {"status": "ok"}

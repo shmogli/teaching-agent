@@ -4,12 +4,14 @@ import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/Button";
 
 export function MessageComposer({
-  onSend
+  onSend,
+  isLoading = false,
 }: {
   onSend: (query: string) => Promise<void> | void;
+  isLoading?: boolean;
 }) {
   const [value, setValue] = useState("");
-  const canSend = value.trim().length > 0;
+  const canSend = value.trim().length > 0 && !isLoading;
 
   const placeholder = useMemo(
     () =>
@@ -40,7 +42,7 @@ export function MessageComposer({
           Enter to submit · Shift+Enter for newline
         </div>
         <Button type="submit" disabled={!canSend}>
-          Send
+          {isLoading ? "Thinking…" : "Send"}
         </Button>
       </div>
     </form>
