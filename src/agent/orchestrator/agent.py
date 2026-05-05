@@ -1,6 +1,6 @@
 import os
 from google.adk.agents import LlmAgent
-from google.adk.tools.mcp_tool.mcp_toolset import MCPToolset, SseServerParams
+from google.adk.tools.mcp_tool.mcp_toolset import MCPToolset, SseConnectionParams
 
 from src.agent.config import settings
 from src.agent.orchestrator.prompts import SYSTEM_PROMPT
@@ -8,7 +8,7 @@ from src.agent.orchestrator.prompts import SYSTEM_PROMPT
 
 def _mcp_toolset(port: int) -> MCPToolset:
     return MCPToolset(
-        connection_params=SseServerParams(url=settings.mcp_url(port))
+        connection_params=SseConnectionParams(url=settings.mcp_url(port))
     )
 
 
