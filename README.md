@@ -160,13 +160,49 @@ uv sync
 
 # Copy and fill in environment variables
 cp .env.example .env
-
-# Run the agent backend
-uv run uvicorn src.agent.main:app --reload
-
-# Run the frontend (separate terminal)
-cd src/frontend && npm install && npm run dev
 ```
+
+## Running the Stack
+
+The system has three components that must be started in order. Each runs in its own terminal.
+
+### Terminal 1 — MCP Lecture Retriever Server
+
+**Start this first.** This is the tool server that connects to Qdrant and returns lecture chunks when the agent calls `retrieve_lectures`. The FastAPI backend cannot function without this running.
+
+```bash
+cd /path/to/teaching-agent
+uv run python -m src.agent.tools.lecture_retriever.server
+```
+
+Runs on `http://localhost:8001`. Wait until you see the server ready message before starting Terminal 2.
+
+> **Retriever mode** is controlled by `LECTURE_RETRIEVER_MODE` in `.env`:
+> - `qdrant` (default) — live Qdrant vector search using Jina embeddings
+> - `mock` — returns hardcoded stub data (useful for UI development without Qdrant)
+
+### Terminal 2 — FastAPI Backend
+
+**Start after Terminal 1.** This is the main API server. It receives queries from the frontend, runs the ReAct agent loop (Google ADK + Qwen via LiteLLM), calls the MCP tool servers, and returns a structured `AgentOutput`.
+
+```bash
+cd /path/to/teaching-agent
+uv run uvicorn src.agent.main:app --host 0.0.0.0 --port 8000 --reload
+```
+
+Runs on `http://localhost:8000`. Health check: `GET /localhost:8000/health`
+
+### Terminal 3 — Next.js Frontend
+
+**Start after Terminal 2.** The student-facing chat UI. Sends queries to `/chat` on the FastAPI backend and renders the 7-part structured response.
+
+```bash
+cd /path/to/teaching-agent/src/frontend
+npm install   # first time only
+npm run dev
+```
+
+Runs on `http://localhost:3000`. Open this in your browser to use the teaching agent.
 
 ## Environment Variables
 
