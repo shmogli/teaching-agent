@@ -17,7 +17,10 @@ def _embedder() -> SentenceTransformer:
 
 @lru_cache(maxsize=1)
 def _client() -> QdrantClient:
-    return QdrantClient(url=settings.qdrant_url)
+    return QdrantClient(
+        url=settings.qdrant_url,
+        api_key=settings.qdrant_api_key or None,
+    )
 
 
 def _build_filter(
