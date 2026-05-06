@@ -6,7 +6,7 @@ requires-python = ">=3.11"
 
 dependencies = [
     #google-adk[extensions] — changed from google-adk>=1.0.0 to include the [extensions] extra. Without it, ADK couldn't find the LiteLLM provider and crashed with Model litellm/openai/qwen2.5-7b-instruct not found.
-    google-adk[extensions]>=1.0.0",
+    "google-adk[extensions]>=1.0.0",
     "litellm>1.83.7",
     "fastmcp>=2.0.0",
     "fastapi>=0.115.0",
