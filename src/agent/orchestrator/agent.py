@@ -1,5 +1,6 @@
 import os
 from google.adk.agents import LlmAgent
+from google.adk.models.lite_llm import LiteLlm
 from google.adk.tools.mcp_tool.mcp_toolset import MCPToolset, SseConnectionParams
 
 from src.agent.config import settings
@@ -27,7 +28,7 @@ def build_agent() -> LlmAgent:
 
     return LlmAgent(
         name="teaching_agent",
-        model=f"litellm/{settings.litellm_model}",
+        model=LiteLlm(model=settings.litellm_model),
         instruction=SYSTEM_PROMPT,
         tools=[
             _mcp_toolset(settings.mcp_lecture_retriever_port),

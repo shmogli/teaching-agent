@@ -3,8 +3,10 @@ name = "teaching-agent"
 version = "0.1.0"
 description = "Conversational AI teaching assistant grounded in course lectures"
 requires-python = ">=3.11"
+
 dependencies = [
-    "google-adk>=1.0.0",
+    #google-adk[extensions] — changed from google-adk>=1.0.0 to include the [extensions] extra. Without it, ADK couldn't find the LiteLLM provider and crashed with Model litellm/openai/qwen2.5-7b-instruct not found.
+    "google-adk[extensions]>=1.0.0",
     "litellm>1.83.7",
     "fastmcp>=2.0.0",
     "fastapi>=0.115.0",
@@ -12,6 +14,8 @@ dependencies = [
     "pydantic>=2.7.0",
     "pydantic-settings>=2.3.0",
     "qdrant-client>=1.10.0",
+    #sentence-transformers>=3.0.0 — added to enable query embedding in the Qdrant retriever. Without it, the qdrant_retriever.py couldn't load the Jina model to convert user questions into vectors for Qdrant search.
+    "sentence-transformers>=3.0.0",
     "graphviz>=0.20.0",
     "httpx>=0.27.0",
     "python-dotenv>=1.0.0",

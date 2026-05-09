@@ -1,3 +1,4 @@
+from typing import Literal
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -11,10 +12,13 @@ class Settings(BaseSettings):
     qwen_model_id: str = "qwen2.5-7b-instruct"
 
     # Qdrant
-    qdrant_url: str = "http://10.0.50.90:6333"
+    qdrant_url: str = "http://localhost:6333"
     qdrant_api_key: str = ""
-    qdrant_lecture_collection: str = "lecture_chunks"
+    qdrant_lecture_collection: str = "videotranscribe_lectures"
     qdrant_paper_collection: str = "papers"
+
+    # Retriever mode: "qdrant" uses live Qdrant, "mock" uses hardcoded stub
+    lecture_retriever_mode: Literal["qdrant", "mock"] = "qdrant"
 
     # ElevenLabs TTS
     elevenlabs_api_key: str = ""

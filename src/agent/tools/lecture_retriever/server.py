@@ -1,6 +1,10 @@
 from src.agent.tools.base import make_server
-from src.agent.tools.lecture_retriever.retriever import retrieve
 from src.agent.config import settings
+
+if settings.lecture_retriever_mode == "qdrant":
+    from src.agent.tools.lecture_retriever.qdrant_retriever import retrieve
+else:
+    from src.agent.tools.lecture_retriever.retriever import retrieve
 
 mcp = make_server("lecture_retriever")
 
