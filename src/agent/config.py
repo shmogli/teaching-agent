@@ -45,7 +45,7 @@ class Settings(BaseSettings):
         return f"openai/{self.qwen_model_id}"
 
     def mcp_url(self, port: int) -> str:
-        return f"http://localhost:{port}/mcp"
+        return f"http://localhost:{port}/sse"
 
 
 settings = Settings()
