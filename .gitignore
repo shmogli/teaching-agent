@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[oc]
+*.pyo
+
+# Virtual environment
+.venv
+
+# Environment variables
+.env
+
+# macOS
+.DS_Store
+
+# Logs
+logs/
+
+# Node
+src/frontend/node_modules/
+src/frontend/.next/
