@@ -51,9 +51,11 @@ async def run_query(query: str, session_id: str | None = None) -> ChatTurn:
     decomposed = QueryDecomposer.decompose(query)
     enriched_query = decomposed if decomposed != query else query
 
+    # /no_think disables Qwen3's chain-of-thought thinking mode so it
+    # outputs the JSON contract directly instead of reasoning text first.
     user_message = genai_types.Content(
         role="user",
-        parts=[genai_types.Part(text=enriched_query)],
+        parts=[genai_types.Part(text=f"{enriched_query} /no_think")],
     )
 
     raw_response = ""
@@ -78,21 +80,45 @@ async def run_query(query: str, session_id: str | None = None) -> ChatTurn:
 def _parse_output(raw: str) -> AgentOutput:
     """
     Parse the agent's JSON response into AgentOutput.
-    Falls back to a minimal valid AgentOutput on parse failure so the
-    frontend always receives a well-formed response.
+    Handles:
+      - Clean JSON responses
+      - Markdown code-fenced JSON (```json ... ```)
+      - Qwen3 thinking mode output (reasoning text followed by JSON)
+    Falls back to a minimal AgentOutput on total parse failure.
     """
+    import re
+    text = raw.strip()
+
+    # Try 1: direct JSON parse
     try:
-        # Strip markdown code fences the model may wrap around JSON
-        text = raw.strip()
-        if text.startswith("```"):
-            text = text.split("\n", 1)[1].rsplit("```", 1)[0]
         data = json.loads(text)
         return AgentOutput.model_validate(data)
     except Exception:
-        return AgentOutput(
-            summary=raw,
-            sections=[],
-        )
+        pass
+
+    # Try 2: strip markdown code fences
+    try:
+        fenced = re.search(r"```(?:json)?\s*([\s\S]+?)```", text)
+        if fenced:
+            data = json.loads(fenced.group(1).strip())
+            return AgentOutput.model_validate(data)
+    except Exception:
+        pass
+
+    # Try 3: find a JSON object anywhere in the text (handles Qwen3 thinking prefix)
+    try:
+        match = re.search(r"\{[\s\S]+\}", text)
+        if match:
+            data = json.loads(match.group(0))
+            return AgentOutput.model_validate(data)
+    except Exception:
+        pass
+
+    # Final fallback
+    return AgentOutput(
+        summary=raw,
+        sections=[],
+    )
 
 
 def _now_ms() -> int:
