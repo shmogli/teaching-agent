@@ -1,4 +1,5 @@
 import json
+import logging
 import uuid
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
@@ -7,6 +8,8 @@ from google.genai import types as genai_types
 from src.agent.orchestrator.agent import build_agent
 from src.agent.dspy.signatures import QueryDecomposer
 from src.agent.models.output_contract import AgentOutput, ChatTurn
+
+logger = logging.getLogger(__name__)
 
 
 _runner: Runner | None = None
@@ -41,11 +44,14 @@ async def run_query(query: str, session_id: str | None = None) -> ChatTurn:
     runner = _get_runner()
     session_id = session_id or str(uuid.uuid4())
 
-    await _session_service.create_session(
-        app_name=APP_NAME,
-        user_id="student",
-        session_id=session_id,
-    )
+    try:
+        await _session_service.create_session(
+            app_name=APP_NAME,
+            user_id="student",
+            session_id=session_id,
+        )
+    except Exception:
+        pass  # session already exists from a previous turn — reuse it
 
     # DSPy query decomposition stub — passthrough until Pillar 2 is wired
     decomposed = QueryDecomposer.decompose(query)
@@ -64,10 +70,31 @@ async def run_query(query: str, session_id: str | None = None) -> ChatTurn:
         session_id=session_id,
         new_message=user_message,
     ):
-        if event.is_final_response() and event.content and event.content.parts:
-            raw_response = event.content.parts[0].text
+        author = getattr(event, 'author', '?')
+        is_final = event.is_final_response()
+        has_content = bool(event.content and event.content.parts)
+        part_types = [type(p).__name__ for p in event.content.parts] if has_content else []
+        logger.info("EVENT author=%s final=%s parts=%s", author, is_final, part_types)
 
+        if has_content:
+            for i, part in enumerate(event.content.parts):
+                if hasattr(part, 'function_call') and part.function_call:
+                    logger.info("  part[%d] FUNCTION_CALL: %s(%s)", i, part.function_call.name, list(part.function_call.args.keys()))
+                elif hasattr(part, 'function_response') and part.function_response:
+                    logger.info("  part[%d] FUNCTION_RESPONSE: %s", i, part.function_response.name)
+                elif hasattr(part, 'text') and part.text:
+                    logger.info("  part[%d] TEXT (first 200): %s", i, repr(part.text[:200]))
+
+        if is_final and has_content:
+            # The model may return multiple parts: thinking text followed by JSON.
+            # Find the last text part that looks like JSON; fall back to last text part.
+            text_parts = [p.text for p in event.content.parts if getattr(p, 'text', None)]
+            json_parts = [t for t in text_parts if t.strip().startswith('{')]
+            raw_response = json_parts[-1] if json_parts else (text_parts[-1] if text_parts else "")
+
+    logger.info("=== RAW LLM RESPONSE (first 2000 chars) ===\n%s", raw_response[:2000])
     agent_output = _parse_output(raw_response)
+    logger.info("=== PARSE RESULT: summary=%r, sections=%d ===", agent_output.summary, len(agent_output.sections))
 
     return ChatTurn(
         id=str(uuid.uuid4()),
@@ -87,37 +114,45 @@ def _parse_output(raw: str) -> AgentOutput:
     Falls back to a minimal AgentOutput on total parse failure.
     """
     import re
-    text = raw.strip()
+
+    # Strip Qwen3 <think>...</think> blocks before any parsing attempt
+    text = re.sub(r"<think>[\s\S]*?</think>", "", raw).strip()
+    logger.info("=== TEXT AFTER THINK STRIP (first 500 chars) ===\n%s", text[:500])
 
     # Try 1: direct JSON parse
     try:
         data = json.loads(text)
+        logger.info("=== PARSE: Try 1 (direct JSON) SUCCEEDED ===")
         return AgentOutput.model_validate(data)
-    except Exception:
-        pass
+    except Exception as e:
+        logger.warning("=== PARSE: Try 1 (direct JSON) FAILED: %s ===", e)
 
     # Try 2: strip markdown code fences
     try:
         fenced = re.search(r"```(?:json)?\s*([\s\S]+?)```", text)
         if fenced:
             data = json.loads(fenced.group(1).strip())
+            logger.info("=== PARSE: Try 2 (markdown fence) SUCCEEDED ===")
             return AgentOutput.model_validate(data)
-    except Exception:
-        pass
+    except Exception as e:
+        logger.warning("=== PARSE: Try 2 (markdown fence) FAILED: %s ===", e)
 
-    # Try 3: find a JSON object anywhere in the text (handles Qwen3 thinking prefix)
+    # Try 3: find a JSON object anywhere in the text (handles residual thinking prefix)
     try:
         match = re.search(r"\{[\s\S]+\}", text)
         if match:
             data = json.loads(match.group(0))
+            logger.info("=== PARSE: Try 3 (regex JSON) SUCCEEDED ===")
             return AgentOutput.model_validate(data)
-    except Exception:
-        pass
+    except Exception as e:
+        logger.warning("=== PARSE: Try 3 (regex JSON) FAILED: %s ===", e)
 
-    # Final fallback
+    # Final fallback — show the raw (post-think-strip) response so developers
+    # can see exactly what the LLM returned when JSON parsing failed.
+    logger.error("=== PARSE: ALL ATTEMPTS FAILED — falling back to raw display ===")
     return AgentOutput(
-        summary=raw,
         sections=[],
+        summary=f"[DEV] JSON parsing failed. Raw model output:\n\n{text}",
     )
 
 
