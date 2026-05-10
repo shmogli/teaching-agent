@@ -63,7 +63,7 @@ export type AgentOutput = {
   sections: ResponseSection[];
   visualizations?: Visualization[];
   citations?: Citation[];
-  generalKnowledgeFlag?: string;
+  generalKnowledgeFlag?: string | boolean;
   followUpQuestions?: string[];
   goDeeper?: string[];
 };
