@@ -18,3 +18,4 @@ logs/
 # Node
 src/frontend/node_modules/
 src/frontend/.next/
+*.tsbuildinfo
