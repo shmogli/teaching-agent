@@ -5,7 +5,7 @@ import { ChatShell } from "@/components/ChatShell";
 import { MessageComposer } from "@/components/MessageComposer";
 import { ChatHistory } from "@/components/ChatHistory";
 import type { ChatTurn } from "@/lib/types";
-import { makeDemoAgentOutput } from "@/lib/demo";
+import { makeDemoAgentOutput } from "@/lib/demo"; // used for initial demo turn only
 
 export default function HomePage() {
   const [turns, setTurns] = useState<ChatTurn[]>(() => [
@@ -26,7 +26,7 @@ export default function HomePage() {
   const onSend = async (query: string) => {
     setIsLoading(true);
     try {
-      const res = await fetch("/api/agent/chat", {
+      const res = await fetch("http://localhost:8000/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ query, session_id: sessionId.current }),
@@ -36,13 +36,17 @@ export default function HomePage() {
 
       const turn: ChatTurn = await res.json();
       setTurns((prev) => [...prev, turn]);
-    } catch {
-      // Fall back to demo output so the UI stays usable when the backend is down.
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
       const newTurn: ChatTurn = {
         id: crypto.randomUUID(),
         createdAt: Date.now(),
         userQuery: query,
-        agentOutput: makeDemoAgentOutput({ userQuery: query }),
+        agentOutput: {
+          contractVersion: "1.0",
+          keywords: [],
+          sections: [{ id: "err", heading: "[DEV] Backend error", content: message }],
+        },
       };
       setTurns((prev) => [...prev, newTurn]);
     } finally {
