@@ -1,4 +1,4 @@
-export type CitationKind = "lecture" | "paper" | "web";
+export type CitationKind = "lecture" | "paper" | "web" | "general_knowledge";
 
 export type Citation = {
   id: string;
