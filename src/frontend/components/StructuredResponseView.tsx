@@ -23,7 +23,7 @@ async function fetchTtsAudio(text: string) {
   return URL.createObjectURL(blob);
 }
 
-export function StructuredResponseView({ turn }: { turn: ChatTurn }) {
+export function StructuredResponseView({ turn, onSend }: { turn: ChatTurn; onSend?: (q: string) => void }) {
   const out = turn.agentOutput;
   const narrationText = useMemo(
     () =>
@@ -149,7 +149,7 @@ export function StructuredResponseView({ turn }: { turn: ChatTurn }) {
             <div className="rounded-2xl border border-border bg-panel p-3">
               <div className="text-sm font-semibold">Follow-up questions</div>
               <div className="mt-2">
-                <FollowUpChips questions={out.followUpQuestions} />
+                <FollowUpChips questions={out.followUpQuestions} onPick={onSend} />
               </div>
             </div>
           ) : null}
