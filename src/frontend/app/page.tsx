@@ -4,6 +4,8 @@ import { useMemo, useRef, useState } from "react";
 import { ChatShell } from "@/components/ChatShell";
 import { MessageComposer } from "@/components/MessageComposer";
 import { ChatHistory } from "@/components/ChatHistory";
+import { CitationsList } from "@/components/CitationsList";
+import { FollowUpChips } from "@/components/FollowUpChips";
 import type { ChatTurn } from "@/lib/types";
 import { makeDemoAgentOutput } from "@/lib/demo"; // used for initial demo turn only
 
@@ -74,9 +76,33 @@ export default function HomePage() {
               The agent can reference previous turns.
             </div>
           </div>
-          <div className="max-h-[62vh] overflow-auto p-2">
+          <div className="thin-scroll h-[28vh] overflow-y-scroll p-2">
             <ChatHistory turns={turns} activeTurnId={lastTurn?.id} />
           </div>
+
+          {lastTurn?.agentOutput.citations?.length ? (
+            <>
+              <div className="border-t border-border px-4 py-3">
+                <div className="text-sm font-semibold">Sources</div>
+                <div className="mt-0.5 text-xs text-muted">From the latest answer</div>
+              </div>
+              <div className="thin-scroll max-h-[22vh] overflow-y-scroll p-2">
+                <CitationsList citations={lastTurn.agentOutput.citations} />
+              </div>
+            </>
+          ) : null}
+
+          {lastTurn?.agentOutput.followUpQuestions?.length ? (
+            <>
+              <div className="border-t border-border px-4 py-3">
+                <div className="text-sm font-semibold">Follow-up questions</div>
+                <div className="mt-0.5 text-xs text-muted">Click to ask</div>
+              </div>
+              <div className="thin-scroll max-h-[18vh] overflow-y-scroll p-2">
+                <FollowUpChips questions={lastTurn.agentOutput.followUpQuestions} onPick={onSend} />
+              </div>
+            </>
+          ) : null}
         </div>
 
         <div className="flex flex-col gap-4">
