@@ -111,4 +111,6 @@ async def test_run_query_fallback_on_bad_json():
         turn = await run_query("What is contrastive learning?")
 
     assert turn.agent_output.contract_version == "1.0"
-    assert "not JSON" in turn.agent_output.summary
+    # Fallback now uses sections (not summary) — check the error heading is present
+    assert len(turn.agent_output.sections) == 1
+    assert "parse" in turn.agent_output.sections[0].heading.lower()

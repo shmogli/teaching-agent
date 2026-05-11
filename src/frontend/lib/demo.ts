@@ -78,7 +78,7 @@ export function makeDemoAgentOutput({
         id: "lec-1",
         kind: "lecture",
         title: "Neural Networks: Backpropagation (timestamped)",
-        url: "https://www.youtube.com/watch?v=Ilg3gGewQ5U&t=754s",
+        url: "https://www.youtube.com/watch?v=Ilg3gGewQ5U",
         locator: "12:34"
       },
       {
