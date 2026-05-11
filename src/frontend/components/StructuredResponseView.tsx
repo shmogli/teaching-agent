@@ -75,7 +75,15 @@ export function StructuredResponseView({ turn, onSend }: { turn: ChatTurn; onSen
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <Tag tone="accent">Structured</Tag>
-          {out.citations?.length ? <Tag tone="good">Cited</Tag> : null}
+          {out.citations?.length ? (
+            <button
+              type="button"
+              onClick={() => document.getElementById("citations-section")?.scrollIntoView({ behavior: "smooth" })}
+              className="cursor-pointer"
+            >
+              <Tag tone="good">Cited ↓</Tag>
+            </button>
+          ) : null}
           {out.visualizations?.length ? <Tag tone="neutral">Visual</Tag> : null}
         </div>
         <div className="flex items-center gap-2">
@@ -137,7 +145,7 @@ export function StructuredResponseView({ turn, onSend }: { turn: ChatTurn; onSen
           ) : null}
 
           {out.citations?.length ? (
-            <div className="rounded-2xl border border-border bg-panel p-3">
+            <div id="citations-section" className="rounded-2xl border border-border bg-panel p-3">
               <div className="text-sm font-semibold">Sources</div>
               <div className="mt-2">
                 <CitationsList citations={out.citations} />

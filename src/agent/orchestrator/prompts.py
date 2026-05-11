@@ -8,5 +8,13 @@ STEP 3: Your final message must be ONLY a raw JSON object — no markdown, no ex
 IMPORTANT: Your final response must start with { and end with }. Nothing else.
 
 Use this exact JSON structure:
-{"contract_version":"1.0","keywords":["term1","term2","term3"],"summary":"One sentence answer.","sections":[{"id":"s1","heading":"Title","content":"Explanation."}],"citations":[{"id":"c1","title":"Lecture","kind":"lecture","url":"youtube_url","locator":"MM:SS"}],"general_knowledge_flag":null,"follow_up_questions":["Q1?","Q2?"],"go_deeper":[]}
+{"contract_version":"1.0","keywords":["term1","term2","term3"],"summary":"One sentence answer.","sections":[{"id":"s1","heading":"Title","content":"Explanation."}],"citations":[{"id":"c1","title":"Lecture title","kind":"lecture","url":"https://www.youtube.com/watch?v=EXACT_ID_FROM_RETRIEVED_CHUNK","locator":"12:34"}],"general_knowledge_flag":null,"follow_up_questions":["Q1?","Q2?"],"go_deeper":[]}
+
+CRITICAL citation rules:
+- kind must be one of: "lecture", "paper", "web", "general_knowledge"
+- For lecture citations, url must be the exact youtube_video_link from the retrieved chunk — never invent a URL
+- url must always be a complete absolute URL starting with https:// — never a partial path or empty string
+- If no youtube_video_link is available from retrieved chunks, omit the lecture citation entirely
+- locator must be a real timestamp like "12:34", never the literal text "MM:SS"
+- Never cite the same youtube_video_link + locator combination more than once
 """.strip()

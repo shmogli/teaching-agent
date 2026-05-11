@@ -12,7 +12,7 @@ class _CamelModel(BaseModel):
 # Citations
 # ---------------------------------------------------------------------------
 
-CitationKind = Literal["lecture", "paper", "web"]
+CitationKind = Literal["lecture", "paper", "web", "general_knowledge"]
 
 
 class Citation(_CamelModel):
