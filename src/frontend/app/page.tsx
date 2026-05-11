@@ -20,10 +20,12 @@ export default function HomePage() {
   ]);
 
   const [isLoading, setIsLoading] = useState(false);
+  const [inputValue, setInputValue] = useState("Explain backpropagation at an intuitive level.");
   const sessionId = useRef(crypto.randomUUID());
   const lastTurn = turns[turns.length - 1];
 
   const onSend = async (query: string) => {
+    setInputValue(query);
     setIsLoading(true);
     try {
       const res = await fetch("http://localhost:8000/chat", {
@@ -87,7 +89,7 @@ export default function HomePage() {
               </div>
             </div>
             <div className="p-4">
-              <MessageComposer onSend={onSend} isLoading={isLoading} />
+              <MessageComposer onSend={onSend} isLoading={isLoading} value={inputValue} onChange={setInputValue} />
             </div>
           </div>
 
