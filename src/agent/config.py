@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     qwen_model_id: str = "qwen2.5-7b-instruct"
 
     # Qdrant
-    qdrant_url: str = "http://10.0.10.58:6333"
+    qdrant_url: str = "http://localhost:6333"
     qdrant_api_key: str = ""
     qdrant_lecture_collection: str = "videotranscribe_lectures"
     qdrant_paper_collection: str = "papers"
@@ -42,10 +42,18 @@ class Settings(BaseSettings):
 
     @property
     def litellm_model(self) -> str:
-        return f"openai/{self.qwen_model_id}"
+        # ollama_chat/ prefix uses the native Ollama API (/api/chat) instead of
+        # the OpenAI-compatible endpoint (/v1). Only the native API supports
+        # options like think:false to suppress Qwen3 chain-of-thought.
+        return f"ollama_chat/{self.qwen_model_id}"
+
+    @property
+    def ollama_base_url(self) -> str:
+        # Strip /v1 suffix — native Ollama API base is just host:port
+        return self.qwen_base_url.removesuffix("/v1")
 
     def mcp_url(self, port: int) -> str:
-        return f"http://localhost:{port}/mcp"
+        return f"http://localhost:{port}/sse"
 
 
 settings = Settings()

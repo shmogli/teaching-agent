@@ -1,3 +1,6 @@
+import logging
+import litellm
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -5,11 +8,14 @@ from pydantic import BaseModel
 from src.agent.orchestrator.pipeline import run_query
 from src.agent.models.output_contract import ChatTurn
 
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+litellm.set_verbose = True
+
 app = FastAPI(title="Teaching Agent API", version="0.1.0")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],  # Next.js dev server
+    allow_origins=["http://localhost:3000", "http://localhost:3001"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

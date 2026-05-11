@@ -5,7 +5,7 @@ import { ChatShell } from "@/components/ChatShell";
 import { MessageComposer } from "@/components/MessageComposer";
 import { ChatHistory } from "@/components/ChatHistory";
 import type { ChatTurn } from "@/lib/types";
-import { makeDemoAgentOutput } from "@/lib/demo";
+import { makeDemoAgentOutput } from "@/lib/demo"; // used for initial demo turn only
 
 export default function HomePage() {
   const [turns, setTurns] = useState<ChatTurn[]>(() => [
@@ -20,13 +20,15 @@ export default function HomePage() {
   ]);
 
   const [isLoading, setIsLoading] = useState(false);
+  const [inputValue, setInputValue] = useState("Explain backpropagation at an intuitive level.");
   const sessionId = useRef(crypto.randomUUID());
   const lastTurn = turns[turns.length - 1];
 
   const onSend = async (query: string) => {
+    setInputValue(query);
     setIsLoading(true);
     try {
-      const res = await fetch("/api/agent/chat", {
+      const res = await fetch("http://localhost:8000/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ query, session_id: sessionId.current }),
@@ -36,13 +38,17 @@ export default function HomePage() {
 
       const turn: ChatTurn = await res.json();
       setTurns((prev) => [...prev, turn]);
-    } catch {
-      // Fall back to demo output so the UI stays usable when the backend is down.
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
       const newTurn: ChatTurn = {
         id: crypto.randomUUID(),
         createdAt: Date.now(),
         userQuery: query,
-        agentOutput: makeDemoAgentOutput({ userQuery: query }),
+        agentOutput: {
+          contractVersion: "1.0",
+          keywords: [],
+          sections: [{ id: "err", heading: "[DEV] Backend error", content: message }],
+        },
       };
       setTurns((prev) => [...prev, newTurn]);
     } finally {
@@ -83,7 +89,7 @@ export default function HomePage() {
               </div>
             </div>
             <div className="p-4">
-              <MessageComposer onSend={onSend} isLoading={isLoading} />
+              <MessageComposer onSend={onSend} isLoading={isLoading} value={inputValue} onChange={setInputValue} />
             </div>
           </div>
 
@@ -105,7 +111,7 @@ export default function HomePage() {
                       {lastTurn.userQuery}
                     </div>
                   </div>
-                  <ChatShell.StructuredResponse turn={lastTurn} />
+                  <ChatShell.StructuredResponse turn={lastTurn} onSend={onSend} />
                 </div>
               ) : (
                 <div className="text-sm text-muted">No messages yet.</div>

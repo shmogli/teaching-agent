@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[oc]
+*.pyo
+
+# Virtual environment
+.venv
+
+# Environment variables
+.env
+
+# macOS
+.DS_Store
+
+# Logs
+logs/
+
+# Node
+src/frontend/node_modules/
+src/frontend/.next/
+*.tsbuildinfo
+paper_pipeline/snapshots/paper_citations-4984756640870937-2026-05-10-00-44-34.snapshot
+paper_pipeline/snapshots/paper_database-4984756640870937-2026-05-10-00-44-07.snapshot
+paper_pipeline/snapshots/videotranscribe_2026_05_05-4984756640870937-2026-05-10-01-11-10.snapshot

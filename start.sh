@@ -1,0 +1,86 @@
+#!/bin/bash
+# Start the full teaching-agent stack in the background.
+# Logs are written to logs/ directory.
+# Usage: ./start.sh
+# Stop all: ./stop.sh
+
+cd "$(dirname "$0")"
+mkdir -p logs
+
+echo "========================================"
+echo " Teaching Agent — Starting Stack"
+echo "========================================"
+
+# ── Qdrant (Docker) ───────────────────────────────────────────────────────────
+if docker ps --format '{{.Names}}' | grep -q '^qdrant$'; then
+    echo "  [✓] Qdrant already running"
+else
+    echo "  Starting Qdrant (Docker)..."
+    docker start qdrant > /dev/null 2>&1 \
+        && echo "  [✓] Qdrant started" \
+        || echo "  [✗] Failed to start Qdrant — run: docker run -p 6333:6333 qdrant/qdrant"
+fi
+
+# ── Ollama ────────────────────────────────────────────────────────────────────
+if curl -s http://localhost:11434/api/tags > /dev/null 2>&1; then
+    echo "  [✓] Ollama already running"
+else
+    echo "  Starting Ollama..."
+    ollama serve > logs/ollama.log 2>&1 &
+    echo "  [PID $!] Ollama              → logs/ollama.log"
+    sleep 2
+fi
+
+echo ""
+echo "── MCP Servers ──────────────────────────────────────────────────────────"
+
+uv run python -m src.agent.tools.lecture_retriever.server \
+    > logs/mcp_lecture_retriever.log 2>&1 &
+echo "  [PID $!] lecture_retriever  (8001) → logs/mcp_lecture_retriever.log"
+
+uv run python -m src.agent.tools.concept_linker.server \
+    > logs/mcp_concept_linker.log 2>&1 &
+echo "  [PID $!] concept_linker     (8002) → logs/mcp_concept_linker.log"
+
+uv run python -m src.agent.tools.paper_retriever.server \
+    > logs/mcp_paper_retriever.log 2>&1 &
+echo "  [PID $!] paper_retriever    (8003) → logs/mcp_paper_retriever.log"
+
+uv run python -m src.agent.tools.web_search.server \
+    > logs/mcp_web_search.log 2>&1 &
+echo "  [PID $!] web_search         (8004) → logs/mcp_web_search.log"
+
+uv run python -m src.agent.tools.figure_generator.server \
+    > logs/mcp_figure_generator.log 2>&1 &
+echo "  [PID $!] figure_generator   (8005) → logs/mcp_figure_generator.log"
+
+echo ""
+echo "── Backend & Frontend ───────────────────────────────────────────────────"
+
+# Wait for MCP servers before starting backend
+echo "  Waiting for MCP servers..."
+sleep 4
+
+uv run uvicorn src.agent.main:app --host 0.0.0.0 --port 8000 \
+    > logs/backend.log 2>&1 &
+echo "  [PID $!] FastAPI backend    (8000) → logs/backend.log"
+
+sleep 2
+
+cd src/frontend
+rm -rf .next
+npm run dev > ../../logs/frontend.log 2>&1 &
+echo "  [PID $!] Next.js frontend   (3000) → logs/frontend.log"
+cd ../..
+
+echo ""
+echo "========================================"
+echo " Stack is up. Open http://localhost:3000"
+echo "========================================"
+echo ""
+echo " Watch logs:"
+echo "   tail -f logs/backend.log"
+echo "   tail -f logs/mcp_lecture_retriever.log"
+echo "   tail -f logs/frontend.log"
+echo ""
+echo " Stop everything: ./stop.sh"

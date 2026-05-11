@@ -1,0 +1,3 @@
+# Terminal 2 — FastAPI backend (after Terminal 1 is ready)
+
+cd /Users/shilpasarode/projects/git/teaching-agent && uv run uvicorn src.agent.main:app --host 0.0.0.0 --port 8000 --reload

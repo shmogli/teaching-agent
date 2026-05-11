@@ -58,11 +58,14 @@ export type Visualization = ConceptMap | BlockDiagram;
  */
 export type AgentOutput = {
   contractVersion: "1.0";
+  keywords: string[];
   summary?: string;
   sections: ResponseSection[];
   visualizations?: Visualization[];
   citations?: Citation[];
+  generalKnowledgeFlag?: string | boolean;
   followUpQuestions?: string[];
+  goDeeper?: string[];
 };
 
 export type ChatTurn = {
