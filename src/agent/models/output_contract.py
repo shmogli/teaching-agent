@@ -96,7 +96,7 @@ class AgentOutput(_CamelModel):
     visualizations: list[Visualization] | None = None
     sections: list[ResponseSection] = Field(default_factory=list)
     citations: list[Citation] | None = None
-    general_knowledge_flag: str | None = None  # populated when answer draws outside course
+    general_knowledge_flag: str | bool | None = None  # populated when answer draws outside course
     follow_up_questions: list[str] | None = None
     go_deeper: list[str] | None = None  # links to papers, proofs, notebooks
 
