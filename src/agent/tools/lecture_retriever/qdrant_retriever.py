@@ -1,8 +1,9 @@
 from functools import lru_cache
 
+import torch
+from transformers import AutoTokenizer, AutoModel
 from qdrant_client import QdrantClient
 from qdrant_client.models import Filter, FieldCondition, MatchValue
-from sentence_transformers import SentenceTransformer
 
 from src.agent.config import settings
 from src.agent.models.output_contract import LectureChunk, LectureChunkResult
@@ -10,9 +11,36 @@ from src.agent.models.output_contract import LectureChunk, LectureChunkResult
 _EMBEDDING_MODEL = "jinaai/jina-embeddings-v2-base-en"
 
 
+def _device() -> str:
+    if torch.cuda.is_available():
+        return "cuda"
+    if hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
+        return "mps"
+    return "cpu"
+
+
 @lru_cache(maxsize=1)
-def _embedder() -> SentenceTransformer:
-    return SentenceTransformer(_EMBEDDING_MODEL, trust_remote_code=True)
+def _tokenizer() -> AutoTokenizer:
+    return AutoTokenizer.from_pretrained(_EMBEDDING_MODEL, trust_remote_code=True, local_files_only=True)
+
+
+@lru_cache(maxsize=1)
+def _model() -> AutoModel:
+    m = AutoModel.from_pretrained(_EMBEDDING_MODEL, trust_remote_code=True, local_files_only=True)
+    m.to(_device())
+    m.eval()
+    return m
+
+
+def _embed_query(query: str) -> list[float]:
+    tok = _tokenizer()
+    mdl = _model()
+    inputs = tok(query, return_tensors="pt", truncation=True, max_length=512)
+    inputs = {k: v.to(_device()) if isinstance(v, torch.Tensor) else v for k, v in inputs.items()}
+    with torch.no_grad():
+        outputs = mdl(**inputs)
+    embedding = outputs.last_hidden_state.mean(dim=1).squeeze(0).cpu().numpy()
+    return embedding.tolist()
 
 
 @lru_cache(maxsize=1)
@@ -23,13 +51,16 @@ def _client() -> QdrantClient:
     )
 
 
+_VALID_DEPTH_LEVELS = {"intro", "intermediate", "advanced"}
+
+
 def _build_filter(
     depth_level: str | None,
     week_number: int | None,
     topic: str | None,
 ) -> Filter | None:
     conditions = []
-    if depth_level:
+    if depth_level and depth_level in _VALID_DEPTH_LEVELS:
         conditions.append(FieldCondition(key="depth_level", match=MatchValue(value=depth_level)))
     if week_number is not None:
         conditions.append(FieldCondition(key="week_number", match=MatchValue(value=str(week_number))))
@@ -78,15 +109,22 @@ def retrieve(
     topic: str | None = None,
     top_k: int = 5,
 ) -> list[LectureChunkResult]:
-    query_vector = _embedder().encode(query, normalize_embeddings=True).tolist()
+    import logging
+    log = logging.getLogger(__name__)
+    log.info("retrieve called: query=%r depth_level=%r week_number=%r topic=%r top_k=%d collection=%s",
+             query, depth_level, week_number, topic, top_k, settings.qdrant_lecture_collection)
 
-    results = _client().search(
+    query_vector = _embed_query(query)
+
+    results = _client().query_points(
         collection_name=settings.qdrant_lecture_collection,
-        query_vector=query_vector,
+        query=query_vector,
         query_filter=_build_filter(depth_level, week_number, topic),
         limit=top_k,
         with_payload=True,
-    )
+    ).points
+
+    log.info("retrieve returned %d results", len(results))
 
     return [
         LectureChunkResult(
