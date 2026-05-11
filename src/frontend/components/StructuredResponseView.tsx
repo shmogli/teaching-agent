@@ -1,10 +1,8 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ChatTurn } from "@/lib/types";
-import { CitationsList } from "@/components/CitationsList";
 import { DiagramPanel } from "@/components/DiagramPanel";
-import { FollowUpChips } from "@/components/FollowUpChips";
 import { Button } from "@/components/ui/Button";
 import { Tag } from "@/components/ui/Tag";
 import { extractNarrationText } from "@/lib/ui";
@@ -23,6 +21,14 @@ async function fetchTtsAudio(text: string) {
   return URL.createObjectURL(blob);
 }
 
+function Kbd({ children }: { children: string }) {
+  return (
+    <span className="ml-1 rounded border border-current px-1 py-px text-[9px] font-mono opacity-50">
+      {children}
+    </span>
+  );
+}
+
 export function StructuredResponseView({ turn, onSend }: { turn: ChatTurn; onSend?: (q: string) => void }) {
   const out = turn.agentOutput;
   const narrationText = useMemo(
@@ -37,6 +43,24 @@ export function StructuredResponseView({ turn, onSend }: { turn: ChatTurn; onSen
   const [ttsState, setTtsState] = useState<"idle" | "loading" | "playing" | "error">("idle");
   const [ttsError, setTtsError] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const blobUrlRef = useRef<string | null>(null);
+
+  // Bug fix: ttsError is local state that never resets when the user asks a new
+  // question and a new turn loads. Reset both TTS state and any playing audio.
+  useEffect(() => {
+    setTtsError(null);
+    setTtsState("idle");
+    if (audioRef.current) {
+      audioRef.current.onended = null;
+      audioRef.current.onerror = null;
+      audioRef.current.pause();
+      audioRef.current.src = "";
+    }
+    if (blobUrlRef.current) {
+      URL.revokeObjectURL(blobUrlRef.current);
+      blobUrlRef.current = null;
+    }
+  }, [turn.id]);
 
   // ── Scroll + colour-matched blinking ring ───────────────────────────────────
   const [highlighted, setHighlighted] = useState<string | null>(null);
@@ -51,7 +75,6 @@ export function StructuredResponseView({ turn, onSend }: { turn: ChatTurn; onSen
 
   const RING_COLOR: Record<string, string> = {
     "sections-section":       "ring-accent/70",
-    "citations-section":      "ring-accent2/70",
     "visualizations-section": "ring-muted",
   };
 
@@ -64,12 +87,44 @@ export function StructuredResponseView({ turn, onSend }: { turn: ChatTurn; onSen
     );
   }
 
+  // Keyboard shortcuts — stable listener via refs so it never needs re-registering
+  const scrollToRef = useRef(scrollTo);
+  const ttsRef = useRef({ state: ttsState, narrate: () => {}, stop: () => {} });
+  useEffect(() => { scrollToRef.current = scrollTo; });
+  useEffect(() => {
+    ttsRef.current.state = ttsState;
+  }, [ttsState]);
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+      const tag = (e.target as HTMLElement).tagName.toLowerCase();
+      if (["input", "textarea", "select"].includes(tag)) return;
+      if ((e.target as HTMLElement).isContentEditable) return;
+      const k = e.key.toLowerCase();
+      if (k === "s") scrollToRef.current("sections-section");
+      else if (k === "v") scrollToRef.current("visualizations-section");
+      else if (k === "n") ttsRef.current.state === "playing"
+        ? ttsRef.current.stop()
+        : ttsRef.current.narrate();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   const onNarrate = async () => {
     setTtsError(null);
     try {
       setTtsState("loading");
       const url = await fetchTtsAudio(narrationText);
+      // Revoke the previous blob URL before replacing — prevents memory leak.
+      if (blobUrlRef.current) URL.revokeObjectURL(blobUrlRef.current);
+      blobUrlRef.current = url;
       if (audioRef.current) {
+        // Detach handlers BEFORE clearing src — clearing src triggers onerror
+        // on the old element which would overwrite the loading state.
+        audioRef.current.onended = null;
+        audioRef.current.onerror = null;
         audioRef.current.pause();
         audioRef.current.src = "";
       }
@@ -77,7 +132,16 @@ export function StructuredResponseView({ turn, onSend }: { turn: ChatTurn; onSen
       audioRef.current = a;
       setTtsState("playing");
       a.onended = () => setTtsState("idle");
-      a.onerror = () => { setTtsState("error"); setTtsError("Audio playback failed."); };
+      a.onerror = () => {
+        const code = a.error?.code;
+        const msg =
+          code === 2 ? "Network error while loading audio." :
+          code === 3 ? "Browser could not decode the audio." :
+          code === 4 ? "Audio format not supported by this browser." :
+          "Audio playback failed.";
+        setTtsState("error");
+        setTtsError(msg);
+      };
       await a.play();
     } catch (e) {
       setTtsState("error");
@@ -86,25 +150,32 @@ export function StructuredResponseView({ turn, onSend }: { turn: ChatTurn; onSen
   };
 
   const onStop = () => {
-    audioRef.current?.pause();
+    if (audioRef.current) {
+      audioRef.current.onended = null;
+      audioRef.current.onerror = null;
+      audioRef.current.pause();
+    }
+    if (blobUrlRef.current) {
+      URL.revokeObjectURL(blobUrlRef.current);
+      blobUrlRef.current = null;
+    }
     setTtsState("idle");
   };
+
+  // Keep ref in sync so the keydown handler can call the latest versions
+  ttsRef.current.narrate = onNarrate;
+  ttsRef.current.stop = onStop;
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={() => scrollTo("sections-section")} className="cursor-pointer">
-            <Tag tone="accent">Structured ↓</Tag>
+          <button type="button" onClick={() => scrollTo("sections-section")} className="cursor-pointer" title="Jump to answer [S]">
+            <Tag tone="accent">Structured ↓ <Kbd>S</Kbd></Tag>
           </button>
-          {out.citations?.length ? (
-            <button type="button" onClick={() => scrollTo("citations-section")} className="cursor-pointer">
-              <Tag tone="good">Cited ↓</Tag>
-            </button>
-          ) : null}
           {out.visualizations?.length ? (
-            <button type="button" onClick={() => scrollTo("visualizations-section")} className="cursor-pointer">
-              <Tag tone="neutral">Visual ↓</Tag>
+            <button type="button" onClick={() => scrollTo("visualizations-section")} className="cursor-pointer" title="Jump to diagram [V]">
+              <Tag tone="neutral">Visual ↓ <Kbd>V</Kbd></Tag>
             </button>
           ) : null}
         </div>
@@ -113,8 +184,11 @@ export function StructuredResponseView({ turn, onSend }: { turn: ChatTurn; onSen
             type="button"
             onClick={ttsState === "playing" ? onStop : onNarrate}
             className="border-accent/30 bg-accent/5 text-accent hover:bg-accent/10"
+            title="Narrate answer [N]"
+            aria-label={ttsState === "playing" ? "Stop narration" : "Narrate answer"}
           >
             {ttsState === "playing" ? "Stop" : ttsState === "loading" ? "Narrating…" : "Narrate"}
+            {ttsState !== "loading" && <Kbd>N</Kbd>}
           </Button>
         </div>
       </div>
@@ -122,9 +196,9 @@ export function StructuredResponseView({ turn, onSend }: { turn: ChatTurn; onSen
       {ttsError ? (
         <div className="rounded-xl border border-warn/30 bg-warn/5 p-3 text-sm text-warn">
           {ttsError}
-          <div className="mt-1 text-xs text-muted">
-            Ensure the FastAPI backend is running on port 8000.
-          </div>
+          {ttsError?.toLowerCase().includes("failed to fetch") || ttsError?.includes("502") || ttsError?.includes("500") ? (
+            <div className="mt-1 text-xs text-muted">Ensure the FastAPI backend is running on port 8000.</div>
+          ) : null}
         </div>
       ) : null}
 
@@ -161,24 +235,7 @@ export function StructuredResponseView({ turn, onSend }: { turn: ChatTurn; onSen
             </div>
           ) : null}
 
-          {out.citations?.length ? (
-            <div id="citations-section" className="relative rounded-2xl border border-border bg-panel p-3">
-              <RingOverlay id="citations-section" />
-              <div className="text-sm font-semibold">Sources</div>
-              <div className="mt-2">
-                <CitationsList citations={out.citations} />
-              </div>
-            </div>
-          ) : null}
 
-          {out.followUpQuestions?.length ? (
-            <div className="rounded-2xl border border-border bg-panel p-3">
-              <div className="text-sm font-semibold">Follow-up questions</div>
-              <div className="mt-2">
-                <FollowUpChips questions={out.followUpQuestions} onPick={onSend} />
-              </div>
-            </div>
-          ) : null}
         </div>
       </div>
     </div>
