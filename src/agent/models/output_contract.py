@@ -70,7 +70,13 @@ class BlockDiagram(_CamelModel):
     connections: list[dict]  # {from, to, label?}
 
 
-Visualization = ConceptMap | BlockDiagram
+class ReactVisualization(_CamelModel):
+    kind: Literal["react"] = "react"
+    title: str
+    react_code: str
+
+
+Visualization = ConceptMap | BlockDiagram | ReactVisualization
 
 
 # ---------------------------------------------------------------------------
