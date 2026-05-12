@@ -1,5 +1,4 @@
 import logging
-import litellm
 
 import edge_tts
 from fastapi import FastAPI, HTTPException
@@ -11,7 +10,6 @@ from src.agent.orchestrator.pipeline import run_query
 from src.agent.models.output_contract import ChatTurn
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-litellm.set_verbose = True
 
 app = FastAPI(title="Teaching Agent API", version="0.1.0")
 
