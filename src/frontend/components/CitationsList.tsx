@@ -35,31 +35,34 @@ function buildUrl(c: Citation): string {
 export function CitationsList({ citations }: { citations: Citation[] }) {
   return (
     <div className="space-y-2">
-      {citations.map((c) => (
-        <a
-          key={c.id}
-          href={buildUrl(c)}
-          target="_blank"
-          rel="noreferrer"
-          className="group flex cursor-pointer items-start justify-between gap-3 rounded-xl border border-border bg-bg p-3 text-sm hover:border-accent/40"
-        >
-          <div className="min-w-0">
-            <div className="truncate font-medium group-hover:text-accent">
-              {c.title}
+      {citations.map((c) => {
+        const url = buildUrl(c);
+        const hasUrl = url !== "#";
+        const Tag_ = hasUrl ? "a" : "div";
+        return (
+          <Tag_
+            key={c.id}
+            {...(hasUrl ? { href: url, target: "_blank", rel: "noreferrer" } : {})}
+            className={`group flex items-start justify-between gap-3 rounded-xl border border-border bg-bg p-3 text-sm ${hasUrl ? "cursor-pointer hover:border-accent/40" : "opacity-60"}`}
+          >
+            <div className="min-w-0">
+              <div className={`truncate font-medium ${hasUrl ? "group-hover:text-accent" : ""}`}>
+                {c.title}
+              </div>
+              <div className="mt-1 truncate text-xs text-muted">
+                {hasUrl ? url : "No link available"}
+              </div>
             </div>
-            <div className="mt-1 truncate text-xs text-muted">
-              {buildUrl(c)}
+            <div className="shrink-0">
+              <Tag
+                tone={c.kind === "lecture" ? "accent" : c.kind === "paper" ? "good" : c.kind === "web" ? "neutral" : "warn"}
+              >
+                {c.kind}
+              </Tag>
             </div>
-          </div>
-          <div className="shrink-0">
-            <Tag
-              tone={c.kind === "lecture" ? "accent" : c.kind === "paper" ? "good" : c.kind === "web" ? "neutral" : "warn"}
-            >
-              {c.kind}
-            </Tag>
-          </div>
-        </a>
-      ))}
+          </Tag_>
+        );
+      })}
     </div>
   );
 }

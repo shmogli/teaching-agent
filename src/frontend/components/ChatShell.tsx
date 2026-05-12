@@ -48,12 +48,10 @@ export function ChatShell({
 }
 
 ChatShell.StructuredResponse = function StructuredResponse({
-  turn,
-  onSend
+  turn
 }: {
   turn: ChatTurn;
-  onSend?: (q: string) => void;
 }) {
-  return <StructuredResponseView turn={turn} onSend={onSend} />;
+  return <StructuredResponseView turn={turn} />;
 };
 

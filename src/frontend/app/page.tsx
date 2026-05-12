@@ -137,7 +137,7 @@ export default function HomePage() {
                       {lastTurn.userQuery}
                     </div>
                   </div>
-                  <ChatShell.StructuredResponse turn={lastTurn} onSend={onSend} />
+                  <ChatShell.StructuredResponse turn={lastTurn} />
                 </div>
               ) : (
                 <div className="text-sm text-muted">No messages yet.</div>

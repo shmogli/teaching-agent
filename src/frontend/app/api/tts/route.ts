@@ -24,6 +24,7 @@ export async function POST(req: Request) {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ text, voice: body.voice }),
+    signal: AbortSignal.timeout(30_000),
   });
 
   if (!backendRes.ok) {

@@ -29,7 +29,7 @@ function Kbd({ children }: { children: string }) {
   );
 }
 
-export function StructuredResponseView({ turn, onSend }: { turn: ChatTurn; onSend?: (q: string) => void }) {
+export function StructuredResponseView({ turn }: { turn: ChatTurn }) {
   const out = turn.agentOutput;
   const narrationText = useMemo(
     () =>
