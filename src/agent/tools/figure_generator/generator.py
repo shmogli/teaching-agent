@@ -115,8 +115,10 @@ def make_react_figure(concept: str, diagram_type: str = "concept_map") -> dict |
         # Strip any accidental markdown fences
         if react_code.startswith("```"):
             react_code = react_code.split("```")[1]
-            if react_code.startswith("jsx") or react_code.startswith("tsx"):
-                react_code = react_code[3:]
+            for lang in ("javascript", "jsx", "tsx", "js"):
+                if react_code.startswith(lang):
+                    react_code = react_code[len(lang):]
+                    break
             react_code = react_code.strip()
         in_tok = message.usage.input_tokens
         out_tok = message.usage.output_tokens

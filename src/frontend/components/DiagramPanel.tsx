@@ -9,10 +9,12 @@ function ReactVizFrame({ title, reactCode }: { title: string; reactCode: string 
   let clean = (reactCode || "").trim();
   if (clean.startsWith("```")) {
     const lines = clean.split("\n");
-    lines.shift();
+    lines.shift(); // removes the ```<lang> line entirely
     if (lines[lines.length - 1].trim() === "```") lines.pop();
     clean = lines.join("\n").trim();
   }
+  // Safety: if backend partially stripped fences and left a bare language identifier as the first line
+  clean = clean.replace(/^(javascript|jsx|tsx|js)\n/, "");
   clean = clean
     .replace(/^\s*import\s[^\n]*/gm, "")
     .replace(/^\s*export\s+default\s+/gm, "")
