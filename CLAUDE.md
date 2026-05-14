@@ -30,27 +30,32 @@ uv run --extra dev pytest tests/ -v
 | Next.js frontend | `src/frontend/` | 3000 |
 | FastAPI backend | `src/agent/main.py` | 8000 |
 | Pipeline + retrieval | `src/agent/orchestrator/pipeline.py` | — |
-| Agent (Qwen3 via Ollama) | `src/agent/orchestrator/agent.py` | — |
+| Agent (LLM — local or Ray cluster) | `src/agent/orchestrator/agent.py` | — |
 | lecture_retriever MCP | `src/agent/tools/lecture_retriever/` | 8001 |
 | concept_linker MCP | `src/agent/tools/concept_linker/` | 8002 |
 | paper_retriever MCP | `src/agent/tools/paper_retriever/` | 8003 |
 | web_search MCP | `src/agent/tools/web_search/` | 8004 |
 | figure_generator MCP | `src/agent/tools/figure_generator/` | 8005 |
-| Qdrant | Docker | 6333 |
-| Ollama | Native | 11434 |
+| Qdrant | Remote Docker (10.0.10.58) | 6333 |
+| Ollama (local dev only) | Native | 11434 |
+| SV Ray cluster vLLM (production) | Remote (10.0.10.66) | 8123 |
 
 ---
 
 ## Key design decisions
 
-### LLM
-- Model: `qwen3:latest` via Ollama
-- LiteLLM provider: `ollama_chat/qwen3:latest` (native Ollama API — NOT `openai/`)
-- Thinking mode disabled via `extra_body={"options": {"think": False}}`
-- `/no_think` appended to every user message as belt-and-suspenders
+### LLM — dual-mode (auto-detected from `QWEN_BASE_URL`)
 
-### Why `ollama_chat/` not `openai/`
-The OpenAI-compatible Ollama endpoint (`/v1`) puts Qwen3 thinking text in `content`, making the LLM response unparseable. The native Ollama API (`/api/chat`) separates thinking from content and tool calls correctly.
+| Mode | Trigger | LiteLLM model string | extra_body |
+|---|---|---|---|
+| Local dev | `localhost` or `127.0.0.1` in `QWEN_BASE_URL` | `ollama_chat/<model>` | `{"options": {"think": False}}` |
+| SV Ray cluster | any other IP/host | `openai/<model>` | none |
+
+Detection lives in `src/agent/config.py` (`Settings.is_local`). `agent.py` reads it and sets the correct LiteLLM kwargs — no code change needed to switch, only `.env`.
+
+**Local dev model:** `qwen3:latest` via native Ollama API (`/api/chat`). The `ollama_chat/` prefix is required because the OpenAI-compat endpoint (`/v1`) embeds Qwen3 chain-of-thought in `content`, making responses unparseable.
+
+**Ray cluster model:** `openai/gpt-oss-120b` served via vLLM at `10.0.10.66:8123`. Uses `openai/` prefix against the OpenAI-compatible `/v1` endpoint. No think-mode suppression needed.
 
 ### Citation integrity
 Lecture citations are built directly from Qdrant-retrieved chunks in `pipeline.py`, NOT from LLM output. This prevents hallucinated YouTube URLs. The LLM receives the real chunks as context and is instructed to use the exact URLs provided.
@@ -86,10 +91,17 @@ Edge-TTS (Microsoft neural voices, no API key). Backend endpoint: `POST /tts`. F
 ## Environment variables (`.env`)
 
 ```bash
+# Local dev (Ollama)
 QWEN_BASE_URL=http://localhost:11434/v1
 QWEN_API_KEY=ollama
 QWEN_MODEL_ID=qwen3:latest
-QDRANT_URL=http://localhost:6333
+
+# SV Ray cluster (comment out local block above to switch)
+# QWEN_BASE_URL=http://10.0.10.66:8123/v1
+# QWEN_API_KEY=sv-openai-api-key
+# QWEN_MODEL_ID=openai/gpt-oss-120b
+
+QDRANT_URL=http://10.0.10.58:6333
 QDRANT_LECTURE_COLLECTION=videotranscribe_2026_05_05
 QDRANT_PAPER_COLLECTION=papers
 ```

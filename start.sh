@@ -21,14 +21,27 @@ else
         || echo "  [✗] Failed to start Qdrant — run: docker run -p 6333:6333 qdrant/qdrant"
 fi
 
-# ── Ollama ────────────────────────────────────────────────────────────────────
-if curl -s http://localhost:11434/api/tags > /dev/null 2>&1; then
-    echo "  [✓] Ollama already running"
+# ── LLM Backend ───────────────────────────────────────────────────────────────
+_qwen_url=$(grep -E '^export QWEN_BASE_URL=' .env 2>/dev/null | tail -1 | cut -d= -f2-)
+_qwen_model=$(grep -E '^export QWEN_MODEL_ID=' .env 2>/dev/null | tail -1 | cut -d= -f2-)
+
+if echo "$_qwen_url" | grep -qE '(localhost|127\.0\.0\.1)'; then
+    _ollama_base="${_qwen_url%/v1}"
+    if curl -s "$_ollama_base/api/tags" > /dev/null 2>&1; then
+        echo "  [✓] Ollama already running  model: $_qwen_model"
+    else
+        echo "  Starting Ollama..."
+        ollama serve > logs/ollama.log 2>&1 &
+        echo "  [PID $!] Ollama              → logs/ollama.log"
+        sleep 2
+    fi
 else
-    echo "  Starting Ollama..."
-    ollama serve > logs/ollama.log 2>&1 &
-    echo "  [PID $!] Ollama              → logs/ollama.log"
-    sleep 2
+    _ray_base="${_qwen_url%/v1}"
+    if curl -s --max-time 5 "$_ray_base/health" > /dev/null 2>&1; then
+        echo "  [✓] SV Ray cluster reachable  model: $_qwen_model  ($_ray_base)"
+    else
+        echo "  [!] SV Ray cluster NOT reachable  ($_ray_base) — continuing anyway"
+    fi
 fi
 
 echo ""

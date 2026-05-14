@@ -23,19 +23,20 @@ def build_agent() -> LlmAgent:
     To add a new MCP tool in future: start its server, add its port to config,
     and append a new _mcp_toolset(...) call below.
     """
-    # ollama_chat/ provider uses the native Ollama API — no OPENAI_* vars needed.
-    os.environ["OLLAMA_API_BASE"] = settings.ollama_base_url
+    litellm_kwargs: dict = dict(
+        model=settings.litellm_model,
+        api_base=settings.llm_api_base,
+        api_key=settings.qwen_api_key,
+    )
+    if settings.is_local:
+        # Native Ollama API requires OLLAMA_API_BASE and think:false to suppress
+        # Qwen3 chain-of-thought reasoning text.
+        os.environ["OLLAMA_API_BASE"] = settings.llm_api_base
+        litellm_kwargs["extra_body"] = {"options": {"think": False}}
 
     return LlmAgent(
         name="teaching_agent",
-        model=LiteLlm(
-            model=settings.litellm_model,
-            api_base=settings.ollama_base_url,
-            # Disable Qwen3 chain-of-thought thinking mode via native Ollama option.
-            # This is confirmed to work: curl /api/chat with options.think=false
-            # returns direct answers without reasoning text.
-            extra_body={"options": {"think": False}},
-        ),
+        model=LiteLlm(**litellm_kwargs),
         instruction=SYSTEM_PROMPT,
         tools=[
             _mcp_toolset(settings.mcp_lecture_retriever_port),

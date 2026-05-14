@@ -9,10 +9,16 @@ import { FollowUpChips } from "@/components/FollowUpChips";
 import type { ChatTurn } from "@/lib/types";
 import { makeDemoAgentOutput } from "@/lib/demo"; // used for initial demo turn only
 
+// crypto.randomUUID() requires HTTPS; fall back for plain HTTP dev access
+const uuid = (): string =>
+  typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
 export default function HomePage() {
   const [turns, setTurns] = useState<ChatTurn[]>(() => [
     {
-      id: crypto.randomUUID(),
+      id: uuid(),
       createdAt: Date.now(),
       userQuery: "Explain backpropagation at an intuitive level.",
       agentOutput: makeDemoAgentOutput({
@@ -23,14 +29,14 @@ export default function HomePage() {
 
   const [isLoading, setIsLoading] = useState(false);
   const [inputValue, setInputValue] = useState("Explain backpropagation at an intuitive level.");
-  const sessionId = useRef(crypto.randomUUID());
+  const sessionId = useRef(uuid());
   const lastTurn = turns[turns.length - 1];
 
   const onSend = async (query: string) => {
     setInputValue(query);
     setIsLoading(true);
     try {
-      const res = await fetch("http://localhost:8000/chat", {
+      const res = await fetch("/api/agent/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ query, session_id: sessionId.current }),
@@ -43,7 +49,7 @@ export default function HomePage() {
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       const newTurn: ChatTurn = {
-        id: crypto.randomUUID(),
+        id: uuid(),
         createdAt: Date.now(),
         userQuery: query,
         agentOutput: {

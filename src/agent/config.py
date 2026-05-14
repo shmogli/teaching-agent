@@ -41,16 +41,25 @@ class Settings(BaseSettings):
     agent_port: int = 8000
 
     @property
-    def litellm_model(self) -> str:
-        # ollama_chat/ prefix uses the native Ollama API (/api/chat) instead of
-        # the OpenAI-compatible endpoint (/v1). Only the native API supports
-        # options like think:false to suppress Qwen3 chain-of-thought.
-        return f"ollama_chat/{self.qwen_model_id}"
+    def is_local(self) -> bool:
+        return "localhost" in self.qwen_base_url or "127.0.0.1" in self.qwen_base_url
 
     @property
-    def ollama_base_url(self) -> str:
-        # Strip /v1 suffix — native Ollama API base is just host:port
-        return self.qwen_base_url.removesuffix("/v1")
+    def litellm_model(self) -> str:
+        if self.is_local:
+            # ollama_chat/ uses the native Ollama API (/api/chat) which supports
+            # options like think:false to suppress Qwen3 chain-of-thought.
+            return f"ollama_chat/{self.qwen_model_id}"
+        # openai/ uses the vLLM OpenAI-compatible endpoint on the Ray cluster.
+        return f"openai/{self.qwen_model_id}"
+
+    @property
+    def llm_api_base(self) -> str:
+        if self.is_local:
+            # Native Ollama API base has no /v1 suffix.
+            return self.qwen_base_url.removesuffix("/v1")
+        # vLLM OpenAI-compatible endpoint already includes /v1.
+        return self.qwen_base_url
 
     def mcp_url(self, port: int) -> str:
         return f"http://localhost:{port}/sse"
