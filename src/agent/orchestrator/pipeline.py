@@ -50,6 +50,14 @@ async def run_query(query: str, session_id: str | None = None) -> ChatTurn:
     RLVR seam: a fine-tuned tool router (Pillar 4) would pre-classify which
     tools to call and inject that as a hint into the prompt context here.
     """
+    try:
+        return await _run_query_inner(query=query, session_id=session_id)
+    except Exception:
+        logger.exception("run_query failed for query=%r", query)
+        raise
+
+
+async def _run_query_inner(query: str, session_id: str | None = None) -> ChatTurn:
     runner = _get_runner()
     session_id = session_id or str(uuid.uuid4())
 
@@ -93,18 +101,46 @@ async def run_query(query: str, session_id: str | None = None) -> ChatTurn:
         parts=[genai_types.Part(text=prompt)],
     )
 
+    # Some models (e.g. gpt-oss-120b) occasionally emit {"param": } with an
+    # empty value for a required tool argument, which is valid JS but not JSON.
+    # Patch json.loads for the duration of the ADK call to recover gracefully.
+    _orig_loads = json.loads
+    def _lenient_loads(s, *args, **kwargs):
+        try:
+            return _orig_loads(s, *args, **kwargs)
+        except json.JSONDecodeError:
+            if isinstance(s, str):
+                logger.warning("ADK emitted malformed tool-arg JSON (patching): %r", s)
+                fixed = s
+                fixed = re.sub(r':\s*([,}])', r': null\1', fixed)      # {"k": } or {"k": ,}
+                fixed = re.sub(r':\s*undefined\b', ': null', fixed)     # JS undefined
+                fixed = re.sub(r':\s*NaN\b', ': null', fixed)           # JS NaN
+                fixed = re.sub(r':\s*Infinity\b', ': null', fixed)      # JS Infinity
+                if fixed.count('{') > fixed.count('}'):                 # truncated
+                    fixed += '}'
+                try:
+                    return _orig_loads(fixed, *args, **kwargs)
+                except json.JSONDecodeError:
+                    logger.warning("Lenient JSON: still invalid after patch %r → %r; using {}", s, fixed)
+                    return {}
+            raise
+    json.loads = _lenient_loads
+
     raw_response = ""
-    async for event in runner.run_async(
-        user_id="student",
-        session_id=session_id,
-        new_message=user_message,
-    ):
-        if event.is_final_response() and event.content and event.content.parts:
-            # The model may return multiple parts: thinking text followed by JSON.
-            # Find the last text part that looks like JSON; fall back to last text part.
-            text_parts = [p.text for p in event.content.parts if getattr(p, 'text', None)]
-            json_parts = [t for t in text_parts if t.strip().startswith('{')]
-            raw_response = json_parts[-1] if json_parts else (text_parts[-1] if text_parts else "")
+    try:
+        async for event in runner.run_async(
+            user_id="student",
+            session_id=session_id,
+            new_message=user_message,
+        ):
+            if event.is_final_response() and event.content and event.content.parts:
+                # The model may return multiple parts: thinking text followed by JSON.
+                # Find the last text part that looks like JSON; fall back to last text part.
+                text_parts = [p.text for p in event.content.parts if getattr(p, 'text', None)]
+                json_parts = [t for t in text_parts if t.strip().startswith('{')]
+                raw_response = json_parts[-1] if json_parts else (text_parts[-1] if text_parts else "")
+    finally:
+        json.loads = _orig_loads
 
     agent_output = _parse_output(raw_response)
 
