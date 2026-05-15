@@ -20,8 +20,8 @@ flowchart TD
     BE --> Agent["ADK LlmAgent\norchestrator/agent.py"]
 
     Agent --> LLM{"LLM Backend\nauto-detected from .env"}
-    LLM -->|"QWEN_BASE_URL = localhost"| Ollama["Ollama — local dev\nollama_chat/qwen3:latest\nlocalhost:11434"]
-    LLM -->|"QWEN_BASE_URL = remote IP"| Ray["SV Ray Cluster — production\nopenai/Qwen3.5-27B\n10.0.10.66:8123"]
+    LLM -->|"VLLM_BASE_URL = localhost"| Ollama["Ollama — local dev\nollama_chat/qwen3:latest\nlocalhost:11434"]
+    LLM -->|"VLLM_BASE_URL = remote IP"| Ray["SV Ray Cluster — production\nopenai/Qwen3.5-27B\n10.0.10.66:8123"]
 
     Agent --> MCP1["lecture_retriever :8001"]
     Agent --> MCP2["concept_linker    :8002"]
@@ -61,7 +61,7 @@ Every agent response follows this structure:
 
 ```
 teaching-agent/
-├── .env.example                      # QWEN_BASE_URL, QWEN_API_KEY, QDRANT_URL, etc.
+├── .env.example                      # VLLM_BASE_URL, VLLM_API_KEY, QDRANT_URL, etc.
 ├── pyproject.toml                    # uv-managed project
 ├── specs/                            # Project and design specs
 ├── src/
@@ -163,7 +163,7 @@ teaching-agent/
 | Agent framework | Google ADK (`google-adk`) |
 | LLM — local dev | `ollama_chat/qwen3:latest` via Ollama (localhost:11434) |
 | LLM — production | `openai/openai/gpt-oss-120b` via SV Ray cluster vLLM (10.0.10.66:8123) |
-| LLM switching | Auto-detected from `QWEN_BASE_URL` in `.env` — no code change needed |
+| LLM switching | Auto-detected from `VLLM_BASE_URL` in `.env` — no code change needed |
 | LiteLLM | `litellm>1.83.7` |
 | MCP servers | `fastmcp` |
 | API server | FastAPI + uvicorn |
@@ -231,9 +231,9 @@ Runs on `http://localhost:3000`. Open this in your browser to use the teaching a
 
 | Variable | Description |
 |---|---|
-| `QWEN_BASE_URL` | LLM endpoint URL. **Drives backend auto-detection**: `localhost` → Ollama, remote IP → SV Ray cluster vLLM |
-| `QWEN_API_KEY` | `ollama` for local Ollama; `sv-openai-api-key` for Ray cluster |
-| `QWEN_MODEL_ID` | `qwen3:latest` (local) or `openai/gpt-oss-120b` (Ray cluster) |
+| `VLLM_BASE_URL` | LLM endpoint URL. **Drives backend auto-detection**: `localhost` → Ollama, remote IP → SV Ray cluster vLLM |
+| `VLLM_API_KEY` | `ollama` for local Ollama; `sv-openai-api-key` for Ray cluster |
+| `VLLM_MODEL_ID` | `qwen3:latest` (local) or `openai/gpt-oss-120b` (Ray cluster) |
 | `QDRANT_URL` | Qdrant host URL (production: `http://10.0.10.58:6333`) |
 | `ELEVENLABS_API_KEY` | ElevenLabs TTS for the Narrate button |
 | `ELEVENLABS_VOICE_ID` | Optional: cloned voice ID |
@@ -241,18 +241,18 @@ Runs on `http://localhost:3000`. Open this in your browser to use the teaching a
 
 ### Switching between local and Ray cluster
 
-In `.env`, only one `QWEN_*` block should be active at a time (last assignment wins):
+In `.env`, only one `VLLM_*` block should be active at a time (last assignment wins):
 
 ```bash
 # Local Ollama — for development
-export QWEN_BASE_URL=http://localhost:11434/v1
-export QWEN_API_KEY=ollama
-export QWEN_MODEL_ID=qwen3:latest
+export VLLM_BASE_URL=http://localhost:11434/v1
+export VLLM_API_KEY=ollama
+export VLLM_MODEL_ID=qwen3:latest
 
 # SV Ray cluster — for demo / production (comment out the block above)
-export QWEN_BASE_URL=http://10.0.10.66:8123/v1
-export QWEN_API_KEY=sv-openai-api-key
-export QWEN_MODEL_ID=openai/gpt-oss-120b
+export VLLM_BASE_URL=http://10.0.10.66:8123/v1
+export VLLM_API_KEY=sv-openai-api-key
+export VLLM_MODEL_ID=openai/gpt-oss-120b
 ```
 
 `./start.sh` and `./status.sh` both read this and report the active backend automatically.

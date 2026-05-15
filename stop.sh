@@ -12,8 +12,8 @@ pkill -f "src.agent.tools.figure_generator.server"  && echo "  Stopped: mcp_figu
 pkill -f "uvicorn src.agent.main:app"               && echo "  Stopped: FastAPI backend"        || echo "  Not running: FastAPI backend"
 pkill -f "next dev"                                 && echo "  Stopped: Next.js frontend"       || echo "  Not running: Next.js frontend"
 
-_qwen_url=$(grep -E '^export QWEN_BASE_URL=' "$(dirname "$0")/.env" 2>/dev/null | tail -1 | cut -d= -f2-)
-if echo "$_qwen_url" | grep -qE '(localhost|127\.0\.0\.1)'; then
+_vllm_url=$(grep -E '^export VLLM_BASE_URL=' "$(dirname "$0")/.env" 2>/dev/null | tail -1 | cut -d= -f2-)
+if echo "$_vllm_url" | grep -qE '(localhost|127\.0\.0\.1)'; then
     echo "Done. (Qdrant and Ollama left running — stop manually if needed)"
 else
     echo "Done. (Qdrant left running — stop manually if needed. SV Ray cluster is external.)"

@@ -22,13 +22,13 @@ else
 fi
 
 # ── LLM Backend ───────────────────────────────────────────────────────────────
-_qwen_url=$(grep -E '^export QWEN_BASE_URL=' .env 2>/dev/null | tail -1 | cut -d= -f2-)
-_qwen_model=$(grep -E '^export QWEN_MODEL_ID=' .env 2>/dev/null | tail -1 | cut -d= -f2-)
+_vllm_url=$(grep -E '^export VLLM_BASE_URL=' .env 2>/dev/null | tail -1 | cut -d= -f2-)
+_vllm_model=$(grep -E '^export VLLM_MODEL_ID=' .env 2>/dev/null | tail -1 | cut -d= -f2-)
 
-if echo "$_qwen_url" | grep -qE '(localhost|127\.0\.0\.1)'; then
-    _ollama_base="${_qwen_url%/v1}"
+if echo "$_vllm_url" | grep -qE '(localhost|127\.0\.0\.1)'; then
+    _ollama_base="${_vllm_url%/v1}"
     if curl -s "$_ollama_base/api/tags" > /dev/null 2>&1; then
-        echo "  [✓] Ollama already running  model: $_qwen_model"
+        echo "  [✓] Ollama already running  model: $_vllm_model"
     else
         echo "  Starting Ollama..."
         ollama serve > logs/ollama.log 2>&1 &
@@ -36,9 +36,9 @@ if echo "$_qwen_url" | grep -qE '(localhost|127\.0\.0\.1)'; then
         sleep 2
     fi
 else
-    _ray_base="${_qwen_url%/v1}"
+    _ray_base="${_vllm_url%/v1}"
     if curl -s --max-time 5 "$_ray_base/health" > /dev/null 2>&1; then
-        echo "  [✓] SV Ray cluster reachable  model: $_qwen_model  ($_ray_base)"
+        echo "  [✓] SV Ray cluster reachable  model: $_vllm_model  ($_ray_base)"
     else
         echo "  [!] SV Ray cluster NOT reachable  ($_ray_base) — continuing anyway"
     fi
