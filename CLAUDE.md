@@ -44,11 +44,11 @@ uv run --extra dev pytest tests/ -v
 
 ## Key design decisions
 
-### LLM — dual-mode (auto-detected from `QWEN_BASE_URL`)
+### LLM — dual-mode (auto-detected from `VLLM_BASE_URL`)
 
 | Mode | Trigger | LiteLLM model string | extra_body |
 |---|---|---|---|
-| Local dev | `localhost` or `127.0.0.1` in `QWEN_BASE_URL` | `ollama_chat/<model>` | `{"options": {"think": False}}` |
+| Local dev | `localhost` or `127.0.0.1` in `VLLM_BASE_URL` | `ollama_chat/<model>` | `{"options": {"think": False}}` |
 | SV Ray cluster | any other IP/host | `openai/<model>` | none |
 
 Detection lives in `src/agent/config.py` (`Settings.is_local`). `agent.py` reads it and sets the correct LiteLLM kwargs — no code change needed to switch, only `.env`.
@@ -92,14 +92,14 @@ Edge-TTS (Microsoft neural voices, no API key). Backend endpoint: `POST /tts`. F
 
 ```bash
 # Local dev (Ollama)
-QWEN_BASE_URL=http://localhost:11434/v1
-QWEN_API_KEY=ollama
-QWEN_MODEL_ID=qwen3:latest
+VLLM_BASE_URL=http://localhost:11434/v1
+VLLM_API_KEY=ollama
+VLLM_MODEL_ID=qwen3:latest
 
 # SV Ray cluster (comment out local block above to switch)
-# QWEN_BASE_URL=http://10.0.10.66:8123/v1
-# QWEN_API_KEY=sv-openai-api-key
-# QWEN_MODEL_ID=openai/gpt-oss-120b
+# VLLM_BASE_URL=http://10.0.10.66:8123/v1
+# VLLM_API_KEY=sv-openai-api-key
+# VLLM_MODEL_ID=gpt-oss-120b
 
 QDRANT_URL=http://10.0.10.58:6333
 QDRANT_LECTURE_COLLECTION=videotranscribe_2026_05_05

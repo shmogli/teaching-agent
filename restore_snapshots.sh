@@ -30,8 +30,8 @@ restore_collection() {
     echo ""
     echo "  Restoring '$collection' from $(basename "$snapshot_file") ..."
 
-    http_code=$(curl -s -o /dev/null -w "%{http_code}" -X PUT \
-        "$QDRANT_URL/collections/$collection/snapshots/recover" \
+    http_code=$(curl -s -o /dev/null -w "%{http_code}" -X POST \
+        "$QDRANT_URL/collections/$collection/snapshots/upload?priority=snapshot" \
         -H "Content-Type: multipart/form-data" \
         -F "snapshot=@$snapshot_file")
 
