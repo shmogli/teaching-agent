@@ -152,18 +152,32 @@ def make_figure(concept: str, diagram_type: str = "concept_map") -> dict:
     ).format(concept=concept)
 
     try:
-        resp = httpx.post(
-            f"{settings.ollama_base_url}/api/generate",
-            json={
-                "model": settings.qwen_model_id,
-                "prompt": prompt,
-                "stream": False,
-                "options": {"think": False},
-            },
-            timeout=45.0,
-        )
-        resp.raise_for_status()
-        raw = resp.json().get("response", "")
+        if settings.is_local:
+            resp = httpx.post(
+                f"{settings.llm_api_base}/api/generate",
+                json={
+                    "model": settings.vllm_model_id,
+                    "prompt": prompt,
+                    "stream": False,
+                    "options": {"think": False},
+                },
+                timeout=45.0,
+            )
+            resp.raise_for_status()
+            raw = resp.json().get("response", "")
+        else:
+            resp = httpx.post(
+                f"{settings.llm_api_base}/chat/completions",
+                headers={"Authorization": f"Bearer {settings.vllm_api_key}"},
+                json={
+                    "model": settings.vllm_model_id,
+                    "messages": [{"role": "user", "content": prompt}],
+                    "max_tokens": 512,
+                },
+                timeout=45.0,
+            )
+            resp.raise_for_status()
+            raw = resp.json()["choices"][0]["message"]["content"]
         logger.debug("make_figure raw response (first 500): %s", raw[:500])
 
         decoder = json.JSONDecoder()
