@@ -105,6 +105,7 @@ def make_react_figure(concept: str, diagram_type: str = "concept_map") -> dict |
         message = client.messages.create(
             model="claude-haiku-4-5-20251001",
             max_tokens=4096,
+            temperature=0,
             system=_REACT_VIZ_SYSTEM_PROMPT,
             messages=[{
                 "role": "user",
@@ -159,7 +160,7 @@ def make_figure(concept: str, diagram_type: str = "concept_map") -> dict:
                     "model": settings.vllm_model_id,
                     "prompt": prompt,
                     "stream": False,
-                    "options": {"think": False},
+                    "options": {"think": False, "temperature": 0},
                 },
                 timeout=45.0,
             )
