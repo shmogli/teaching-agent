@@ -16,15 +16,35 @@ echo "========================================"
 echo " Teaching Agent — Component Status"
 echo "========================================"
 
+_vllm_url=$(grep -E '^export VLLM_BASE_URL=' "$(dirname "$0")/.env" 2>/dev/null | tail -1 | cut -d= -f2-)
+_vllm_model=$(grep -E '^export VLLM_MODEL_ID=' "$(dirname "$0")/.env" 2>/dev/null | tail -1 | cut -d= -f2-)
+
+_qdrant_url=$(grep -E '^export QDRANT_URL=' "$(dirname "$0")/.env" 2>/dev/null | tail -1 | cut -d= -f2-)
+QDRANT_HOST="${_qdrant_url:-${QDRANT_URL:-http://localhost:6333}}"
+
 echo ""
 echo "── Infrastructure ───────────────────────"
-docker ps --format '{{.Names}}' | grep -q '^qdrant$' \
-    && echo "  [✓] Qdrant          (localhost:6333)" \
-    || echo "  [✗] Qdrant          ← DOWN"
+if docker ps --format '{{.Names}}' 2>/dev/null | grep -q '^qdrant$'; then
+    echo "  [✓] Qdrant          (local Docker)"
+elif curl -s --max-time 3 "$QDRANT_HOST/healthz" > /dev/null 2>&1; then
+    echo "  [✓] Qdrant          ($QDRANT_HOST)"
+else
+    echo "  [✗] Qdrant          ($QDRANT_HOST)  ← DOWN or unreachable"
+fi
 
-curl -s --max-time 3 http://localhost:11434/api/tags > /dev/null 2>&1 \
-    && echo "  [✓] Ollama          (localhost:11434)" \
-    || echo "  [✗] Ollama          ← DOWN"
+echo ""
+echo "── LLM Backend ──────────────────────────"
+if echo "$_vllm_url" | grep -qE '(localhost|127\.0\.0\.1)'; then
+    _ollama_base="${_vllm_url%/v1}"
+    curl -s --max-time 3 "$_ollama_base/api/tags" > /dev/null 2>&1 \
+        && echo "  [✓] Ollama (local)  $_ollama_base  model: $_vllm_model" \
+        || echo "  [✗] Ollama (local)  $_ollama_base  ← DOWN"
+else
+    _ray_base="${_vllm_url%/v1}"
+    curl -s --max-time 5 "$_ray_base/health" > /dev/null 2>&1 \
+        && echo "  [✓] SV Ray cluster  $_ray_base  model: $_vllm_model" \
+        || echo "  [✗] SV Ray cluster  $_ray_base  ← DOWN or unreachable"
+fi
 
 echo ""
 echo "── MCP Servers ──────────────────────────"

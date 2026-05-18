@@ -11,7 +11,10 @@ from google.genai import types as genai_types
 
 from src.agent.orchestrator.agent import build_agent
 from src.agent.dspy.signatures import QueryDecomposer
-from src.agent.models.output_contract import AgentOutput, ChatTurn, Citation
+from pydantic import TypeAdapter
+from src.agent.models.output_contract import AgentOutput, ChatTurn, Citation, Visualization as VizType
+
+_viz_adapter: TypeAdapter = TypeAdapter(VizType)
 from src.agent.tools.lecture_retriever.qdrant_retriever import retrieve
 from src.agent.tools.figure_generator.generator import make_figure
 
@@ -47,6 +50,14 @@ async def run_query(query: str, session_id: str | None = None) -> ChatTurn:
     RLVR seam: a fine-tuned tool router (Pillar 4) would pre-classify which
     tools to call and inject that as a hint into the prompt context here.
     """
+    try:
+        return await _run_query_inner(query=query, session_id=session_id)
+    except Exception:
+        logger.exception("run_query failed for query=%r", query)
+        raise
+
+
+async def _run_query_inner(query: str, session_id: str | None = None) -> ChatTurn:
     runner = _get_runner()
     session_id = session_id or str(uuid.uuid4())
 
@@ -90,37 +101,48 @@ async def run_query(query: str, session_id: str | None = None) -> ChatTurn:
         parts=[genai_types.Part(text=prompt)],
     )
 
+    # Some models (e.g. gpt-oss-120b) occasionally emit {"param": } with an
+    # empty value for a required tool argument, which is valid JS but not JSON.
+    # Patch json.loads for the duration of the ADK call to recover gracefully.
+    _orig_loads = json.loads
+    def _lenient_loads(s, *args, **kwargs):
+        try:
+            return _orig_loads(s, *args, **kwargs)
+        except json.JSONDecodeError:
+            if isinstance(s, str):
+                logger.warning("ADK emitted malformed tool-arg JSON (patching): %r", s)
+                fixed = s
+                fixed = re.sub(r':\s*([,}])', r': null\1', fixed)      # {"k": } or {"k": ,}
+                fixed = re.sub(r':\s*undefined\b', ': null', fixed)     # JS undefined
+                fixed = re.sub(r':\s*NaN\b', ': null', fixed)           # JS NaN
+                fixed = re.sub(r':\s*Infinity\b', ': null', fixed)      # JS Infinity
+                if fixed.count('{') > fixed.count('}'):                 # truncated
+                    fixed += '}'
+                try:
+                    return _orig_loads(fixed, *args, **kwargs)
+                except json.JSONDecodeError:
+                    logger.warning("Lenient JSON: still invalid after patch %r → %r; using {}", s, fixed)
+                    return {}
+            raise
+    json.loads = _lenient_loads
+
     raw_response = ""
-    async for event in runner.run_async(
-        user_id="student",
-        session_id=session_id,
-        new_message=user_message,
-    ):
-        author = getattr(event, 'author', '?')
-        is_final = event.is_final_response()
-        has_content = bool(event.content and event.content.parts)
-        part_types = [type(p).__name__ for p in event.content.parts] if has_content else []
-        logger.info("EVENT author=%s final=%s parts=%s", author, is_final, part_types)
+    try:
+        async for event in runner.run_async(
+            user_id="student",
+            session_id=session_id,
+            new_message=user_message,
+        ):
+            if event.is_final_response() and event.content and event.content.parts:
+                # The model may return multiple parts: thinking text followed by JSON.
+                # Find the last text part that looks like JSON; fall back to last text part.
+                text_parts = [p.text for p in event.content.parts if getattr(p, 'text', None)]
+                json_parts = [t for t in text_parts if t.strip().startswith('{')]
+                raw_response = json_parts[-1] if json_parts else (text_parts[-1] if text_parts else "")
+    finally:
+        json.loads = _orig_loads
 
-        if has_content:
-            for i, part in enumerate(event.content.parts):
-                if hasattr(part, 'function_call') and part.function_call:
-                    logger.info("  part[%d] FUNCTION_CALL: %s(%s)", i, part.function_call.name, list(part.function_call.args.keys()))
-                elif hasattr(part, 'function_response') and part.function_response:
-                    logger.info("  part[%d] FUNCTION_RESPONSE: %s", i, part.function_response.name)
-                elif hasattr(part, 'text') and part.text:
-                    logger.info("  part[%d] TEXT (first 200): %s", i, repr(part.text[:200]))
-
-        if is_final and has_content:
-            # The model may return multiple parts: thinking text followed by JSON.
-            # Find the last text part that looks like JSON; fall back to last text part.
-            text_parts = [p.text for p in event.content.parts if getattr(p, 'text', None)]
-            json_parts = [t for t in text_parts if t.strip().startswith('{')]
-            raw_response = json_parts[-1] if json_parts else (text_parts[-1] if text_parts else "")
-
-    logger.info("=== RAW LLM RESPONSE (first 2000 chars) ===\n%s", raw_response[:2000])
     agent_output = _parse_output(raw_response)
-    logger.info("=== PARSE RESULT: summary=%r, sections=%d ===", agent_output.summary, len(agent_output.sections))
 
     # --- Citation reconstruction ---
     # Lecture citations are built directly from the Qdrant-retrieved chunks,
@@ -174,8 +196,11 @@ async def run_query(query: str, session_id: str | None = None) -> ChatTurn:
     # Always generate a concept map so every answer has a visualization.
     # Use the first keyword the LLM identified; fall back to the raw query.
     concept = (agent_output.keywords or [enriched_query])[0]
-    viz = await asyncio.to_thread(make_figure, concept)
-    agent_output = agent_output.model_copy(update={"visualizations": [viz]})
+    viz_dict = await asyncio.to_thread(make_figure, concept)
+    # Validate through Pydantic so camelCase aliases (e.g. react_code → reactCode)
+    # are applied correctly when serialising to JSON for the frontend.
+    viz_model = _viz_adapter.validate_python(viz_dict)
+    agent_output = agent_output.model_copy(update={"visualizations": [viz_model]})
 
     return ChatTurn(
         id=str(uuid.uuid4()),
@@ -196,45 +221,37 @@ def _parse_output(raw: str) -> AgentOutput:
     """
     # Strip Qwen3 <think>...</think> blocks before any parsing attempt
     text = re.sub(r"<think>[\s\S]*?</think>", "", raw).strip()
-    logger.info("=== TEXT AFTER THINK STRIP (first 500 chars) ===\n%s", text[:500])
 
     # Try 1: direct JSON parse
     try:
         data = json.loads(text)
-        logger.info("=== PARSE: Try 1 (direct JSON) SUCCEEDED ===")
         return AgentOutput.model_validate(data)
-    except Exception as e:
-        logger.warning("=== PARSE: Try 1 (direct JSON) FAILED: %s ===", e)
+    except Exception:
+        pass
 
     # Try 2: strip markdown code fences
     try:
         fenced = re.search(r"```(?:json)?\s*([\s\S]+?)```", text)
         if fenced:
             data = json.loads(fenced.group(1).strip())
-            logger.info("=== PARSE: Try 2 (markdown fence) SUCCEEDED ===")
             return AgentOutput.model_validate(data)
-    except Exception as e:
-        logger.warning("=== PARSE: Try 2 (markdown fence) FAILED: %s ===", e)
+    except Exception:
+        pass
 
-    # Try 3: positional scan — find the first syntactically valid JSON object
-    # anywhere in the text. Unlike a greedy regex this correctly handles nested
-    # braces and stops at the exact closing } of the root object, so thinking
-    # text that contains { } pairs won't corrupt the match.
+    # Try 3: positional scan for first valid JSON object
     try:
         decoder = json.JSONDecoder()
         for idx, ch in enumerate(text):
             if ch == "{":
                 try:
                     data, _ = decoder.raw_decode(text, idx)
-                    logger.info("=== PARSE: Try 3 (positional scan) SUCCEEDED at offset %d ===", idx)
                     return AgentOutput.model_validate(data)
                 except (json.JSONDecodeError, Exception):
                     continue
-    except Exception as e:
-        logger.warning("=== PARSE: Try 3 (positional scan) FAILED: %s ===", e)
+    except Exception:
+        pass
 
-    # Final fallback — log the raw text for debugging and return a clean error.
-    logger.error("=== PARSE: ALL ATTEMPTS FAILED ===\nRaw text (first 1000):\n%s", text[:1000])
+    logger.warning("_parse_output: all attempts failed, raw length=%d", len(raw))
     return AgentOutput(
         sections=[{"id": "err", "heading": "Could not parse response", "content": "The model returned an unexpected format. Please try again."}],
     )

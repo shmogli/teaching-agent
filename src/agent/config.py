@@ -5,11 +5,11 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    # LLM backend — Qwen-2.5 7B Instruct via OpenAI-compatible endpoint
+    # LLM backend — OpenAI-compatible endpoint (Ollama local or vLLM Ray cluster)
     # Default port 8080 avoids conflict with the FastAPI backend on 8000.
-    qwen_base_url: str = "http://localhost:8080/v1"
-    qwen_api_key: str = "no-key"
-    qwen_model_id: str = "qwen2.5-7b-instruct"
+    vllm_base_url: str = "http://localhost:8080/v1"
+    vllm_api_key: str = "no-key"
+    vllm_model_id: str = "qwen2.5-7b-instruct"
 
     # Qdrant
     qdrant_url: str = "http://localhost:6333"
@@ -41,16 +41,31 @@ class Settings(BaseSettings):
     agent_port: int = 8000
 
     @property
-    def litellm_model(self) -> str:
-        # ollama_chat/ prefix uses the native Ollama API (/api/chat) instead of
-        # the OpenAI-compatible endpoint (/v1). Only the native API supports
-        # options like think:false to suppress Qwen3 chain-of-thought.
-        return f"ollama_chat/{self.qwen_model_id}"
+    def is_local(self) -> bool:
+        return "localhost" in self.vllm_base_url or "127.0.0.1" in self.vllm_base_url
 
     @property
-    def ollama_base_url(self) -> str:
-        # Strip /v1 suffix — native Ollama API base is just host:port
-        return self.qwen_base_url.removesuffix("/v1")
+    def is_anthropic(self) -> bool:
+        return self.vllm_model_id.startswith("claude-")
+
+    @property
+    def litellm_model(self) -> str:
+        if self.is_local:
+            # ollama_chat/ uses the native Ollama API (/api/chat) which supports
+            # options like think:false to suppress Qwen3 chain-of-thought.
+            return f"ollama_chat/{self.vllm_model_id}"
+        if self.is_anthropic:
+            return f"anthropic/{self.vllm_model_id}"
+        # openai/ uses the vLLM OpenAI-compatible endpoint on the Ray cluster.
+        return f"openai/{self.vllm_model_id}"
+
+    @property
+    def llm_api_base(self) -> str:
+        if self.is_local:
+            # Native Ollama API base has no /v1 suffix.
+            return self.vllm_base_url.removesuffix("/v1")
+        # vLLM OpenAI-compatible endpoint already includes /v1.
+        return self.vllm_base_url
 
     def mcp_url(self, port: int) -> str:
         return f"http://localhost:{port}/sse"

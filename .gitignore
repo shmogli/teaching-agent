@@ -8,6 +8,10 @@ __pycache__/
 
 # Environment variables
 .env
+.env.personal
+
+# Qdrant snapshots (large binary files)
+snapshots/
 
 # macOS
 .DS_Store

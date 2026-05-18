@@ -11,24 +11,36 @@ echo "========================================"
 echo " Teaching Agent — Starting Stack"
 echo "========================================"
 
-# ── Qdrant (Docker) ───────────────────────────────────────────────────────────
-if docker ps --format '{{.Names}}' | grep -q '^qdrant$'; then
-    echo "  [✓] Qdrant already running"
+# ── Qdrant (remote) ───────────────────────────────────────────────────────────
+_qdrant_url=$(grep -E '^export QDRANT_URL=' .env 2>/dev/null | tail -1 | cut -d= -f2-)
+_qdrant_url="${_qdrant_url:-http://10.0.10.58:6333}"
+if curl -s --max-time 5 "$_qdrant_url/healthz" > /dev/null 2>&1; then
+    echo "  [✓] Qdrant reachable  ($_qdrant_url)"
 else
-    echo "  Starting Qdrant (Docker)..."
-    docker start qdrant > /dev/null 2>&1 \
-        && echo "  [✓] Qdrant started" \
-        || echo "  [✗] Failed to start Qdrant — run: docker run -p 6333:6333 qdrant/qdrant"
+    echo "  [!] Qdrant NOT reachable  ($_qdrant_url) — continuing anyway"
 fi
 
-# ── Ollama ────────────────────────────────────────────────────────────────────
-if curl -s http://localhost:11434/api/tags > /dev/null 2>&1; then
-    echo "  [✓] Ollama already running"
+# ── LLM Backend ───────────────────────────────────────────────────────────────
+_vllm_url=$(grep -E '^export VLLM_BASE_URL=' .env 2>/dev/null | tail -1 | cut -d= -f2-)
+_vllm_model=$(grep -E '^export VLLM_MODEL_ID=' .env 2>/dev/null | tail -1 | cut -d= -f2-)
+
+if echo "$_vllm_url" | grep -qE '(localhost|127\.0\.0\.1)'; then
+    _ollama_base="${_vllm_url%/v1}"
+    if curl -s "$_ollama_base/api/tags" > /dev/null 2>&1; then
+        echo "  [✓] Ollama already running  model: $_vllm_model"
+    else
+        echo "  Starting Ollama..."
+        ollama serve > logs/ollama.log 2>&1 &
+        echo "  [PID $!] Ollama              → logs/ollama.log"
+        sleep 2
+    fi
 else
-    echo "  Starting Ollama..."
-    ollama serve > logs/ollama.log 2>&1 &
-    echo "  [PID $!] Ollama              → logs/ollama.log"
-    sleep 2
+    _ray_base="${_vllm_url%/v1}"
+    if curl -s --max-time 5 "$_ray_base/health" > /dev/null 2>&1; then
+        echo "  [✓] SV Ray cluster reachable  model: $_vllm_model  ($_ray_base)"
+    else
+        echo "  [!] SV Ray cluster NOT reachable  ($_ray_base) — continuing anyway"
+    fi
 fi
 
 echo ""

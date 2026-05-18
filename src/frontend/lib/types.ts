@@ -49,7 +49,13 @@ export type BlockDiagram = {
   connections: Array<{ from: string; to: string; label?: string }>;
 };
 
-export type Visualization = ConceptMap | BlockDiagram;
+export type ReactVisualization = {
+  kind: "react";
+  title: string;
+  reactCode: string;
+};
+
+export type Visualization = ConceptMap | BlockDiagram | ReactVisualization;
 
 /**
  * Output Contract (frontend-facing):

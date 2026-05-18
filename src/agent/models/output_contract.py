@@ -70,7 +70,13 @@ class BlockDiagram(_CamelModel):
     connections: list[dict]  # {from, to, label?}
 
 
-Visualization = ConceptMap | BlockDiagram
+class ReactVisualization(_CamelModel):
+    kind: Literal["react"] = "react"
+    title: str
+    react_code: str
+
+
+Visualization = ConceptMap | BlockDiagram | ReactVisualization
 
 
 # ---------------------------------------------------------------------------
@@ -86,7 +92,7 @@ class AgentOutput(_CamelModel):
     3. sections        — detailed answer with clear headers
     4. citations       — grounded lecture + paper citations with timestamps
     5. general_knowledge_flag — explicit flag when drawing outside course material
-    6. follow_up_questions — 2-3 suggested next questions
+    6. follow_up_questions — exactly 3 suggested next questions
     7. go_deeper       — advanced papers / proofs / implementation links
     """
 
