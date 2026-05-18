@@ -11,14 +11,13 @@ echo "========================================"
 echo " Teaching Agent — Starting Stack"
 echo "========================================"
 
-# ── Qdrant (Docker) ───────────────────────────────────────────────────────────
-if docker ps --format '{{.Names}}' | grep -q '^qdrant$'; then
-    echo "  [✓] Qdrant already running"
+# ── Qdrant (remote) ───────────────────────────────────────────────────────────
+_qdrant_url=$(grep -E '^export QDRANT_URL=' .env 2>/dev/null | tail -1 | cut -d= -f2-)
+_qdrant_url="${_qdrant_url:-http://10.0.10.58:6333}"
+if curl -s --max-time 5 "$_qdrant_url/healthz" > /dev/null 2>&1; then
+    echo "  [✓] Qdrant reachable  ($_qdrant_url)"
 else
-    echo "  Starting Qdrant (Docker)..."
-    docker start qdrant > /dev/null 2>&1 \
-        && echo "  [✓] Qdrant started" \
-        || echo "  [✗] Failed to start Qdrant — run: docker run -p 6333:6333 qdrant/qdrant"
+    echo "  [!] Qdrant NOT reachable  ($_qdrant_url) — continuing anyway"
 fi
 
 # ── LLM Backend ───────────────────────────────────────────────────────────────

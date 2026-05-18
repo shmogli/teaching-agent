@@ -210,16 +210,19 @@ export function StructuredResponseView({ turn }: { turn: ChatTurn }) {
       ) : null}
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_420px]">
-        <div id="sections-section" className="relative space-y-3 rounded-2xl">
-          <RingOverlay id="sections-section" />
-          {out.sections.map((s) => (
-            <section key={s.id} className="rounded-2xl border border-border bg-bg p-4">
-              <div className="text-sm font-semibold">{s.heading}</div>
-              <div className="prose-tight mt-2 whitespace-pre-wrap text-sm text-text">
-                {s.content}
-              </div>
-            </section>
-          ))}
+        <div className="space-y-3">
+          <div id="sections-section" className="relative space-y-3 rounded-2xl">
+            <RingOverlay id="sections-section" />
+            {out.sections.map((s) => (
+              <section key={s.id} className="rounded-2xl border border-border bg-bg p-4">
+                <div className="text-sm font-semibold">{s.heading}</div>
+                <div className="prose-tight mt-2 whitespace-pre-wrap text-sm text-text">
+                  {s.content}
+                </div>
+              </section>
+            ))}
+          </div>
+
         </div>
 
         <div className="space-y-3">
@@ -234,8 +237,6 @@ export function StructuredResponseView({ turn }: { turn: ChatTurn }) {
               </div>
             </div>
           ) : null}
-
-
         </div>
       </div>
     </div>
