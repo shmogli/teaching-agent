@@ -1,0 +1,134 @@
+{
+  "1_retrieval-AugmentedGenerationforKnowledge": [
+    {
+      "title": "[2005.11401] Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+      "url": "https://arxiv.org/abs/2005.11401"
+    },
+    {
+      "title": "Retrieval-Augmented_Generation_for_Knowledge-Intensive_NLP_Tasks_2005.11401v4_localpdf.pdf",
+      "url": "file:///Users/shilpasarode/Downloads/Retrieval-Augmented_Generation_for_Knowledge-Intensive_NLP_Tasks_2005.11401v4.pdf"
+    }
+  ],
+  "References&Citation": [
+    {
+      "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks - Astrophysics Data System",
+      "url": "https://ui.adsabs.harvard.edu/abs/2020arXiv200511401L/abstract"
+    },
+    {
+      "title": "[PDF] Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks | Semantic Scholar",
+      "url": "https://www.semanticscholar.org/paper/Retrieval-Augmented-Generation-for-NLP-Tasks-Lewis-Perez/659bf9ce7175e1ec266ff54359e2bd76e0b7ff31"
+    }
+  ],
+  "2_Demonstrate_Search_Predict": [
+    {
+      "title": "[2212.14024] Demonstrate-Search-Predict: Composing retrieval and language models for knowledge-intensive NLP",
+      "url": "https://arxiv.org/abs/2212.14024"
+    },
+    {
+      "title": "[PDF] Demonstrate-Search-Predict: Composing retrieval and language models for knowledge-intensive NLP | Semantic Scholar",
+      "url": "https://www.semanticscholar.org/paper/Demonstrate-Search-Predict%3A-Composing-retrieval-and-Khattab-Santhanam/03532123ccffae8d411264320e8a5ae2b6eddea0"
+    },
+    {
+      "title": "Demonstrate–Search–Predict:  Composing retrieval and language models for knowledge-intensive NLP_localpdf",
+      "url": "file:///Users/shilpasarode/Downloads/DEMONSTRATE%E2%80%93SEARCH%E2%80%93PREDICT_khattab2022.pdf"
+    }
+  ],
+  "3_Dermatologist_Level_Classification_of_Skin_Cancer_with_Deep_Neural_Networks": [
+    {
+      "title": "Dermatologist-level classification of skin cancer with deep neural networks - PubMed",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/28117445/"
+    },
+    {
+      "title": "Sci-Hub. Dermatologist-level classification of skin cancer with deep neural networks / Nature, 2017",
+      "url": "https://sci-hub.ru/10.1038/nature21056"
+    }
+  ],
+  "4_Synergizing": [
+    {
+      "title": "[2210.03629] ReAct: Synergizing Reasoning and Acting in Language Models",
+      "url": "https://arxiv.org/abs/2210.03629"
+    },
+    {
+      "title": "SYNERGIZING REASONING AND ACTING IN LANGUAGE MODELS_2210.03629v3.pdf",
+      "url": "chrome-extension://efaidnbmnnnibpcajpcglclefindmkaj/https://arxiv.org/pdf/2210.03629"
+    },
+    {
+      "title": "SYNERGIZING_REASONING_ AND_ACTING_IN_LANGUAGE_MODELS_Shunyu_Yao_and_6Other_2210.03629v3.pdf",
+      "url": "file:///Users/shilpasarode/Downloads/SYNERGIZING_REASONING_%20AND_ACTING_IN_LANGUAGE_MODELS_Shunyu_Yao_and_6Other_2210.03629v3.pdf"
+    }
+  ],
+  "5_Artificial Intelligence: A Modern Approach": [
+    {
+      "title": "Artificial Intelligence: A Modern Approach, 4th US ed.",
+      "url": "https://aima.cs.berkeley.edu/"
+    },
+    {
+      "title": "Artificial_Intelligence_AModern_Approach_newchap00pdf",
+      "url": "file:///Users/shilpasarode/Downloads/Artificial_Intelligence_AModern_Approach_newchap00.pdf"
+    }
+  ],
+  "6_GoogleFloodForcasting": [
+    {
+      "title": "HESS - Flood forecasting with machine learning models in an operational framework",
+      "url": "https://hess.copernicus.org/articles/26/4013/2022/#:~:text=Google's%20operational%20flood%20forecasting%20system%20was%20developed,forecasting%20system%20consists%20of%20four%20subsystems:%20data"
+    },
+    {
+      "title": "Flood_Forecasting_by_EGU_hess-26-4013-2022.pdf",
+      "url": "chrome-extension://efaidnbmnnnibpcajpcglclefindmkaj/https://hess.copernicus.org/articles/26/4013/2022/hess-26-4013-2022.pdf"
+    },
+    {
+      "title": "How Google uses AI to improve global flood forecasting",
+      "url": "https://blog.google/innovation-and-ai/products/google-ai-global-flood-forecasting/#:~:text=The%20paper%20%2D%2D%20described%20in%20more%20detail,flood%20forecasting%20relative%20to%20the%20current%20state%2Dof%2Dthe%2Dart."
+    },
+    {
+      "title": "Global prediction of extreme floods in ungauged watersheds | Nature",
+      "url": "https://www.nature.com/articles/s41586-024-07145-1"
+    },
+    {
+      "title": "Global prediction of extreme floods in ungauged watersheds",
+      "url": "file:///Users/shilpasarode/Downloads/s41586-024-07145-1.pdf"
+    }
+  ],
+  "_root": [
+    {
+      "title": "Sci-Hub",
+      "url": "https://sci-hub.ru/"
+    },
+    {
+      "title": "Dermatologist-level classification of skin cancer with deep neural networks_localpdf",
+      "url": "file:///Users/shilpasarode/Downloads/Dermatologist_level_classification_of_skin_cancer_with_deep_neural_networks_esteva2017.pdf"
+    }
+  ],
+  "o1_patient-CentricDataset": [
+    {
+      "title": "1_Sci-Hub. A patient-centric dataset of images and metadata for identifying melanomas using clinical context / Scientific Data, 2021",
+      "url": "https://sci-hub.ru/10.1038/s41597-021-00815-z"
+    }
+  ],
+  "o2_GenderShades": [
+    {
+      "title": "2_Sci-Hub: Gender Shades: Intersectional Accuracy Disparities in Com- mercial Gender Classification. Critical for any project involving human classification or triage. Understand fairness and the risks of distributional bias",
+      "url": "https://sci-hub.ru/match/Gender+Shades%3A+Intersectional+Accuracy+Disparities+in+Com-+mercial+Gender+Classification.+Critical+for+any+project+involving+human+classification+or+triage.+Understand+fairness+and+the+risks+of+distributional+bias"
+    }
+  ],
+  "o4_GenerativeAgents": [
+    {
+      "title": "4_Interactive_Simulacra_of_Human_Behavior_Park2023Generative.pdf",
+      "url": "chrome-extension://efaidnbmnnnibpcajpcglclefindmkaj/https://3dvar.com/Park2023Generative.pdf"
+    }
+  ],
+  "o5_Memory": [
+    {
+      "title": "[image] Memory: A Contribution to Experimental Psychology - PMC",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4117135/"
+    },
+    {
+      "title": "ANS0972-7531-20-155.pdf",
+      "url": "chrome-extension://efaidnbmnnnibpcajpcglclefindmkaj/https://pmc.ncbi.nlm.nih.gov/articles/PMC4117135/pdf/ANS0972-7531-20-155.pdf"
+    },
+    {
+      "title": "[2306.16092v1] ChatLaw: Open-Source Legal Large Language Model with Integrated External Knowledge Bases",
+      "url": "https://arxiv.org/abs/2306.16092v1?utm_source=tldrai"
+    }
+  ]
+}

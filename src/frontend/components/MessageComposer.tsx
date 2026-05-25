@@ -6,12 +6,18 @@ import { Button } from "@/components/ui/Button";
 export function MessageComposer({
   onSend,
   isLoading = false,
+  value = "",
+  onChange,
 }: {
   onSend: (query: string) => Promise<void> | void;
   isLoading?: boolean;
+  value?: string;
+  onChange?: (v: string) => void;
 }) {
-  const [value, setValue] = useState("");
-  const canSend = value.trim().length > 0 && !isLoading;
+  const [localValue, setLocalValue] = useState(value);
+  const currentValue = onChange ? value : localValue;
+  const setValue = onChange ?? setLocalValue;
+  const canSend = currentValue.trim().length > 0 && !isLoading;
 
   const placeholder = useMemo(
     () =>
@@ -24,14 +30,13 @@ export function MessageComposer({
       className="flex flex-col gap-3"
       onSubmit={async (e) => {
         e.preventDefault();
-        const q = value.trim();
+        const q = currentValue.trim();
         if (!q) return;
-        setValue("");
         await onSend(q);
       }}
     >
       <textarea
-        value={value}
+        value={currentValue}
         onChange={(e) => setValue(e.target.value)}
         rows={4}
         className="w-full resize-none rounded-xl border border-border bg-bg p-3 text-sm outline-none focus:ring-2 focus:ring-accent/20"

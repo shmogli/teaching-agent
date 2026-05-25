@@ -13,15 +13,35 @@ The Teaching Agent is built on four pillars:
 
 ## Architecture
 
+```mermaid
+flowchart TD
+    User([Student Browser]) --> FE["Next.js Frontend\nlocalhost:3000"]
+    FE -->|POST /chat| BE["FastAPI Backend\nlocalhost:8000"]
+    BE --> Agent["ADK LlmAgent\norchestrator/agent.py"]
+
+    Agent --> LLM{"LLM Backend\nauto-detected from .env"}
+    LLM -->|"VLLM_BASE_URL = localhost"| Ollama["Ollama — local dev\nollama_chat/qwen3:latest\nlocalhost:11434"]
+    LLM -->|"VLLM_BASE_URL = remote IP"| Ray["SV Ray Cluster — production\nopenai/Qwen3.5-27B\n10.0.10.66:8123"]
+
+    Agent --> MCP1["lecture_retriever :8001"]
+    Agent --> MCP2["concept_linker    :8002"]
+    Agent --> MCP3["paper_retriever   :8003"]
+    Agent --> MCP4["web_search        :8004"]
+    Agent --> MCP5["figure_generator  :8005"]
+
+    MCP1 --> Qdrant[("Qdrant\n10.0.10.58:6333")]
+    MCP3 --> Qdrant
+
+    Agent -->|"AgentOutput (7-part JSON)"| BE
+```
+
+### Query flow
+
 ```
 User Query
-  → pipeline.py: QueryDecomposer (DSPy stub) → sub-queries
-  → orchestrator/agent.py (ADK LlmAgent / Qwen-2.5 7B Instruct): ReAct loop
-      Thought: which tools to call and in what order?
-      Act: LectureRetriever / ConceptLinker / PaperRetriever
-           / WebSearch / FigureGenerator
-      Observe: structured JSON from MCP servers
-      Synthesize: enforce 7-part Output Contract
+  → pipeline.py: QueryDecomposer (DSPy) → sub-queries
+  → agent.py (ADK ReAct loop):
+      Thought → Act (MCP tools) → Observe → Synthesize (7-part Output Contract)
   → AgentOutput (Pydantic) → JSON → /chat → Next.js frontend
 ```
 
@@ -41,7 +61,7 @@ Every agent response follows this structure:
 
 ```
 teaching-agent/
-├── .env.example                      # QWEN_BASE_URL, QWEN_API_KEY, QDRANT_URL, etc.
+├── .env.example                      # VLLM_BASE_URL, VLLM_API_KEY, QDRANT_URL, etc.
 ├── pyproject.toml                    # uv-managed project
 ├── specs/                            # Project and design specs
 ├── src/
@@ -141,11 +161,14 @@ teaching-agent/
 |---|---|
 | Package manager | `uv` |
 | Agent framework | Google ADK (`google-adk`) |
-| LLM backend | Qwen-2.5 7B Instruct via `litellm>1.83.7` (OpenAI-compatible endpoint) |
+| LLM — local dev | `ollama_chat/qwen3:latest` via Ollama (localhost:11434) |
+| LLM — production | `openai/openai/gpt-oss-120b` via SV Ray cluster vLLM (10.0.10.66:8123) |
+| LLM switching | Auto-detected from `VLLM_BASE_URL` in `.env` — no code change needed |
+| LiteLLM | `litellm>1.83.7` |
 | MCP servers | `fastmcp` |
 | API server | FastAPI + uvicorn |
 | Data models | Pydantic v2 |
-| Vector store | Qdrant (`10.0.50.90:6333`, `10.0.10.65:6333`, `10.0.10.58:6333`) |
+| Vector store | Qdrant (10.0.10.58:6333) |
 | Diagram generation | Graphviz |
 | Frontend | Next.js / React / TypeScript |
 
@@ -208,12 +231,31 @@ Runs on `http://localhost:3000`. Open this in your browser to use the teaching a
 
 | Variable | Description |
 |---|---|
-| `QWEN_BASE_URL` | OpenAI-compatible endpoint serving Qwen-2.5 7B Instruct (vLLM/Ollama/Together AI) |
-| `QWEN_API_KEY` | API key for the Qwen endpoint |
-| `QDRANT_URL` | Qdrant host URL (e.g. `http://10.0.50.90:6333`) |
+| `VLLM_BASE_URL` | LLM endpoint URL. **Drives backend auto-detection**: `localhost` → Ollama, remote IP → SV Ray cluster vLLM |
+| `VLLM_API_KEY` | `ollama` for local Ollama; `sv-openai-api-key` for Ray cluster |
+| `VLLM_MODEL_ID` | `qwen3:latest` (local) or `openai/gpt-oss-120b` (Ray cluster) |
+| `QDRANT_URL` | Qdrant host URL (production: `http://10.0.10.58:6333`) |
 | `ELEVENLABS_API_KEY` | ElevenLabs TTS for the Narrate button |
 | `ELEVENLABS_VOICE_ID` | Optional: cloned voice ID |
 | `ELEVENLABS_MODEL_ID` | Optional: defaults to `eleven_multilingual_v2` |
+
+### Switching between local and Ray cluster
+
+In `.env`, only one `VLLM_*` block should be active at a time (last assignment wins):
+
+```bash
+# Local Ollama — for development
+export VLLM_BASE_URL=http://localhost:11434/v1
+export VLLM_API_KEY=ollama
+export VLLM_MODEL_ID=qwen3:latest
+
+# SV Ray cluster — for demo / production (comment out the block above)
+export VLLM_BASE_URL=http://10.0.10.66:8123/v1
+export VLLM_API_KEY=sv-openai-api-key
+export VLLM_MODEL_ID=openai/gpt-oss-120b
+```
+
+`./start.sh` and `./status.sh` both read this and report the active backend automatically.
 
 ## Evaluation Targets
 

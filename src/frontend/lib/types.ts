@@ -1,4 +1,4 @@
-export type CitationKind = "lecture" | "paper" | "web";
+export type CitationKind = "lecture" | "paper" | "web" | "general_knowledge";
 
 export type Citation = {
   id: string;
@@ -49,7 +49,13 @@ export type BlockDiagram = {
   connections: Array<{ from: string; to: string; label?: string }>;
 };
 
-export type Visualization = ConceptMap | BlockDiagram;
+export type ReactVisualization = {
+  kind: "react";
+  title: string;
+  reactCode: string;
+};
+
+export type Visualization = ConceptMap | BlockDiagram | ReactVisualization;
 
 /**
  * Output Contract (frontend-facing):
@@ -63,7 +69,7 @@ export type AgentOutput = {
   sections: ResponseSection[];
   visualizations?: Visualization[];
   citations?: Citation[];
-  generalKnowledgeFlag?: string;
+  generalKnowledgeFlag?: string | boolean;
   followUpQuestions?: string[];
   goDeeper?: string[];
 };

@@ -1,15 +1,21 @@
+import logging
+
+import edge_tts
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import Response
 from pydantic import BaseModel
 
 from src.agent.orchestrator.pipeline import run_query
 from src.agent.models.output_contract import ChatTurn
 
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+
 app = FastAPI(title="Teaching Agent API", version="0.1.0")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],  # Next.js dev server
+    allow_origins=["http://localhost:3000", "http://localhost:3001"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -31,6 +37,30 @@ async def chat(request: ChatRequest) -> ChatTurn:
     if not request.query.strip():
         raise HTTPException(status_code=422, detail="Query must not be empty.")
     return await run_query(query=request.query, session_id=request.session_id)
+
+
+class TtsRequest(BaseModel):
+    text: str
+    voice: str = "en-US-AriaNeural"
+
+
+@app.post("/tts")
+async def text_to_speech(request: TtsRequest) -> Response:
+    """
+    Convert text to speech using edge-tts (Microsoft neural voices, no API key required).
+    Returns audio/mpeg content directly.
+    """
+    text = request.text.strip()
+    if not text:
+        raise HTTPException(status_code=422, detail="text must not be empty.")
+    communicate = edge_tts.Communicate(text, request.voice)
+    chunks: list[bytes] = []
+    async for chunk in communicate.stream():
+        if chunk["type"] == "audio":
+            chunks.append(chunk["data"])
+    if not chunks:
+        raise HTTPException(status_code=500, detail="edge-tts returned no audio.")
+    return Response(content=b"".join(chunks), media_type="audio/mpeg")
 
 
 @app.get("/health")

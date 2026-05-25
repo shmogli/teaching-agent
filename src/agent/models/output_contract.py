@@ -12,7 +12,7 @@ class _CamelModel(BaseModel):
 # Citations
 # ---------------------------------------------------------------------------
 
-CitationKind = Literal["lecture", "paper", "web"]
+CitationKind = Literal["lecture", "paper", "web", "general_knowledge"]
 
 
 class Citation(_CamelModel):
@@ -70,7 +70,13 @@ class BlockDiagram(_CamelModel):
     connections: list[dict]  # {from, to, label?}
 
 
-Visualization = ConceptMap | BlockDiagram
+class ReactVisualization(_CamelModel):
+    kind: Literal["react"] = "react"
+    title: str
+    react_code: str
+
+
+Visualization = ConceptMap | BlockDiagram | ReactVisualization
 
 
 # ---------------------------------------------------------------------------
@@ -86,7 +92,7 @@ class AgentOutput(_CamelModel):
     3. sections        — detailed answer with clear headers
     4. citations       — grounded lecture + paper citations with timestamps
     5. general_knowledge_flag — explicit flag when drawing outside course material
-    6. follow_up_questions — 2-3 suggested next questions
+    6. follow_up_questions — exactly 3 suggested next questions
     7. go_deeper       — advanced papers / proofs / implementation links
     """
 
@@ -96,7 +102,7 @@ class AgentOutput(_CamelModel):
     visualizations: list[Visualization] | None = None
     sections: list[ResponseSection] = Field(default_factory=list)
     citations: list[Citation] | None = None
-    general_knowledge_flag: str | None = None  # populated when answer draws outside course
+    general_knowledge_flag: str | bool | None = None  # populated when answer draws outside course
     follow_up_questions: list[str] | None = None
     go_deeper: list[str] | None = None  # links to papers, proofs, notebooks
 

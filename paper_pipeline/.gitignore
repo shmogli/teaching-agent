@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[oc]
+
+# Virtual environment
+.venv/
+
+# Large data directories (run pipeline to regenerate)
+pdfs/
+visuals/
+
+# Generated outputs
+citations.json
+
+# Log files
+*.log
+chunk_log.txt
+citations_log.txt
+download_log.txt
+visuals_log.txt
+
+# macOS
+.DS_Store
+
+# Environment variables
+.env
