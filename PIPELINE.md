@@ -3,7 +3,6 @@
 ## 1. Full System Flow
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#4A90D9', 'primaryTextColor': '#fff', 'primaryBorderColor': '#2c6fad', 'lineColor': '#6c757d', 'secondaryColor': '#f0f7ff', 'tertiaryColor': '#fff'}}}%%
 flowchart TD
     classDef input     fill:#2c6fad,color:#fff,stroke:#1a4a7a
     classDef frontend  fill:#16a085,color:#fff,stroke:#0e6655
@@ -69,7 +68,6 @@ flowchart TD
 ## 2. ReAct Loop — Deep Dive
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#8e44ad', 'primaryTextColor': '#fff', 'lineColor': '#6c757d'}}}%%
 sequenceDiagram
     actor Student
     participant Frontend as 🖥️ Frontend
@@ -108,7 +106,6 @@ sequenceDiagram
 ## 3. Mind Map
 
 ```mermaid
-%%{init: {'theme': 'default'}}%%
 mindmap
   root((🎓 Teaching Agent))
     🖥️ Frontend
