@@ -31,7 +31,12 @@ def build_agent() -> LlmAgent:
     Each MCPToolset connects to one independently-running FastMCP server.
     To add a new MCP tool in future: start its server, add its port to config,
     and append a new _mcp_toolset(...) call below.
+
+    Auto-detects if Ray cluster is unavailable and falls back to local Ollama.
     """
+    # Check LLM endpoint availability and fall back to local Ollama if needed
+    settings._ensure_llm_available()
+
     litellm_kwargs: dict = dict(model=settings.litellm_model)
 
     if settings.is_local:

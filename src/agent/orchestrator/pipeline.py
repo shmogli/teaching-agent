@@ -11,6 +11,7 @@ from google.genai import types as genai_types
 
 from src.agent.orchestrator.agent import build_agent
 from src.agent.dspy.signatures import QueryDecomposer
+from src.agent.dspy.tool_router import ToolRouter
 from pydantic import TypeAdapter
 from src.agent.models.output_contract import AgentOutput, ChatTurn, Citation, Visualization as VizType
 
@@ -70,17 +71,31 @@ async def _run_query_inner(query: str, session_id: str | None = None) -> ChatTur
     except Exception:
         pass  # session already exists from a previous turn — reuse it
 
-    # DSPy query decomposition stub — passthrough until Pillar 2 is wired
-    decomposed = QueryDecomposer.decompose(query)
-    enriched_query = decomposed if decomposed != query else query
+    # DSPy query decomposition: break into focused sub-queries for multi-query retrieval
+    subqueries, tool_hints = QueryDecomposer.decompose(query)
+    enriched_query = " ".join(subqueries)  # For prompt context, show all subqueries
+
+    # RLVR: Tool router predicts best tools for this query
+    try:
+        predicted_tools = ToolRouter.select_tools(query)
+        logger.info("Tool router predicted: %s", predicted_tools)
+    except Exception as e:
+        logger.warning("Tool routing failed, using decomposer hints: %s", e)
+        predicted_tools = tool_hints
 
     # Pre-retrieve lecture chunks and inject as context.
+    # Multi-query retrieval: retrieve top-3 per subquery, deduplicate by chunk_id.
     # These chunks are also used below to construct lecture citations directly,
     # bypassing the LLM so citations are always accurate and never duplicated.
     lecture_context = ""
     chunks = []
     try:
-        chunks = retrieve(enriched_query, top_k=5)
+        seen_ids = set()
+        for sq in subqueries:
+            for r in retrieve(sq, top_k=3):
+                if r.chunk.chunk_id not in seen_ids:
+                    chunks.append(r)
+                    seen_ids.add(r.chunk.chunk_id)
         if chunks:
             lines = []
             for r in chunks:
@@ -95,7 +110,10 @@ async def _run_query_inner(query: str, session_id: str | None = None) -> ChatTur
     except Exception as e:
         logger.warning("Pre-retrieval failed: %s", e)
 
-    prompt = f"{lecture_context}Student question: {enriched_query} /no_think"
+    # Include tool hints in the prompt so the agent knows which tools are recommended
+    tool_context = f"Recommended tools: {', '.join(predicted_tools)}\n\n"
+
+    prompt = f"{tool_context}{lecture_context}Student question: {enriched_query} /no_think"
     user_message = genai_types.Content(
         role="user",
         parts=[genai_types.Part(text=prompt)],
