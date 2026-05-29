@@ -1,0 +1,76 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "🚀 Load .env into environment",
+      "type": "shell",
+      "command": "bash",
+      "args": [
+        "-c",
+        "set -a && source .env && set +a && echo 'Environment variables loaded from .env'"
+      ],
+      "isBackground": false,
+      "presentation": {
+        "reveal": "silent",
+        "panel": "new"
+      },
+      "problemMatcher": [],
+      "description": "Pre-launch task: sources .env file so environment variables are available in the debugger. Required by all Python debug configurations."
+    },
+    {
+      "label": "✅ Check Qdrant Health",
+      "type": "shell",
+      "command": "curl",
+      "args": [
+        "-s",
+        "-X",
+        "GET",
+        "http://10.0.10.58:6333/health",
+        "-w",
+        "\\nHTTP Status: %{http_code}\\n"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": [],
+      "description": "Health check: verify Qdrant vector store is reachable. If this fails, lecture retrieval will fail."
+    },
+    {
+      "label": "✅ Check LLM Backend Health",
+      "type": "shell",
+      "command": "curl",
+      "args": [
+        "-s",
+        "-X",
+        "GET",
+        "http://10.0.10.66:8123/v1/models",
+        "-H",
+        "Authorization: Bearer sv-openai-api-key",
+        "-w",
+        "\\nHTTP Status: %{http_code}\\n"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": [],
+      "description": "Health check: verify Ray cluster vLLM is reachable (10.0.10.66). Falls back to Ollama if this fails."
+    },
+    {
+      "label": "📋 Show Config Summary",
+      "type": "shell",
+      "command": "bash",
+      "args": [
+        "-c",
+        "echo '=== Teaching Agent Debug Configuration ===' && echo '' && echo 'Backend:' && echo '  FastAPI: http://localhost:8000' && echo '  OpenAPI Docs: http://localhost:8000/docs' && echo '' && echo 'MCP Servers:' && echo '  lecture_retriever: http://localhost:8001' && echo '  concept_linker: http://localhost:8002' && echo '  paper_retriever: http://localhost:8003' && echo '  web_search: http://localhost:8004' && echo '  figure_generator: http://localhost:8005' && echo '' && echo 'External Services:' && echo '  Qdrant: http://10.0.10.58:6333' && echo '  LLM Backend: http://10.0.10.66:8123/v1' && echo '  Frontend: http://localhost:3000 (run separately)' && echo ''"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": [],
+      "description": "Display summary of all service endpoints for reference while debugging."
+    }
+  ]
+}

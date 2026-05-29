@@ -1,0 +1,14 @@
+BASELINE EVALUATION SUMMARY
+================================================================================
+
+Date: 2026-05-23T21:18:31.046315
+Total queries: 25
+Successful: 25
+Failed: 0
+
+AVERAGE METRICS
+--------------------------------------------------------------------------------
+Response time: 51654ms
+Citations per query: 0.0
+Unique videos per query: 0.0
+

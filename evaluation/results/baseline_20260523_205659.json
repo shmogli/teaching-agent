@@ -1,0 +1,352 @@
+[
+  {
+    "query_id": "q001",
+    "query": "What is retrieval-augmented generation?",
+    "status": "success",
+    "metrics": {
+      "response_time_ms": 63589,
+      "num_citations": 0,
+      "num_visualizations": 0,
+      "num_follow_up_questions": 0,
+      "has_summary": false,
+      "keywords": []
+    },
+    "error": null
+  },
+  {
+    "query_id": "q002",
+    "query": "How do embeddings enable semantic search?",
+    "status": "success",
+    "metrics": {
+      "response_time_ms": 57487,
+      "num_citations": 0,
+      "num_visualizations": 0,
+      "num_follow_up_questions": 0,
+      "has_summary": false,
+      "keywords": []
+    },
+    "error": null
+  },
+  {
+    "query_id": "q003",
+    "query": "Compare fine-tuning and RAG approaches for knowledge integration",
+    "status": "success",
+    "metrics": {
+      "response_time_ms": 54129,
+      "num_citations": 0,
+      "num_visualizations": 0,
+      "num_follow_up_questions": 0,
+      "has_summary": false,
+      "keywords": []
+    },
+    "error": null
+  },
+  {
+    "query_id": "q004",
+    "query": "Explain how attention mechanisms work in transformers",
+    "status": "success",
+    "metrics": {
+      "response_time_ms": 51527,
+      "num_citations": 0,
+      "num_visualizations": 0,
+      "num_follow_up_questions": 0,
+      "has_summary": false,
+      "keywords": []
+    },
+    "error": null
+  },
+  {
+    "query_id": "q005",
+    "query": "What is an AI agent and how does it use tools?",
+    "status": "success",
+    "metrics": {
+      "response_time_ms": 48090,
+      "num_citations": 0,
+      "num_visualizations": 0,
+      "num_follow_up_questions": 0,
+      "has_summary": false,
+      "keywords": []
+    },
+    "error": null
+  },
+  {
+    "query_id": "q006",
+    "query": "Describe different types of memory systems in AI agents",
+    "status": "success",
+    "metrics": {
+      "response_time_ms": 46894,
+      "num_citations": 0,
+      "num_visualizations": 0,
+      "num_follow_up_questions": 0,
+      "has_summary": false,
+      "keywords": []
+    },
+    "error": null
+  },
+  {
+    "query_id": "q007",
+    "query": "What is prompt engineering and why does it matter?",
+    "status": "success",
+    "metrics": {
+      "response_time_ms": 28290,
+      "num_citations": 0,
+      "num_visualizations": 0,
+      "num_follow_up_questions": 0,
+      "has_summary": false,
+      "keywords": []
+    },
+    "error": null
+  },
+  {
+    "query_id": "q008",
+    "query": "Explain vector databases and their role in modern AI systems",
+    "status": "success",
+    "metrics": {
+      "response_time_ms": 59144,
+      "num_citations": 0,
+      "num_visualizations": 0,
+      "num_follow_up_questions": 0,
+      "has_summary": false,
+      "keywords": []
+    },
+    "error": null
+  },
+  {
+    "query_id": "q009",
+    "query": "What are the differences between zero-shot, few-shot, and in-context learning?",
+    "status": "success",
+    "metrics": {
+      "response_time_ms": 55221,
+      "num_citations": 0,
+      "num_visualizations": 0,
+      "num_follow_up_questions": 0,
+      "has_summary": false,
+      "keywords": []
+    },
+    "error": null
+  },
+  {
+    "query_id": "q010",
+    "query": "How does knowledge distillation work?",
+    "status": "success",
+    "metrics": {
+      "response_time_ms": 59118,
+      "num_citations": 0,
+      "num_visualizations": 0,
+      "num_follow_up_questions": 0,
+      "has_summary": false,
+      "keywords": []
+    },
+    "error": null
+  },
+  {
+    "query_id": "q011",
+    "query": "What are the main neural network architectures and when to use each?",
+    "status": "success",
+    "metrics": {
+      "response_time_ms": 57259,
+      "num_citations": 0,
+      "num_visualizations": 0,
+      "num_follow_up_questions": 0,
+      "has_summary": false,
+      "keywords": []
+    },
+    "error": null
+  },
+  {
+    "query_id": "q012",
+    "query": "Explain transfer learning and its practical applications",
+    "status": "success",
+    "metrics": {
+      "response_time_ms": 46029,
+      "num_citations": 0,
+      "num_visualizations": 0,
+      "num_follow_up_questions": 0,
+      "has_summary": false,
+      "keywords": []
+    },
+    "error": null
+  },
+  {
+    "query_id": "q013",
+    "query": "What is the difference between supervised and unsupervised learning?",
+    "status": "success",
+    "metrics": {
+      "response_time_ms": 44307,
+      "num_citations": 0,
+      "num_visualizations": 0,
+      "num_follow_up_questions": 0,
+      "has_summary": false,
+      "keywords": []
+    },
+    "error": null
+  },
+  {
+    "query_id": "q014",
+    "query": "How do language models generate text?",
+    "status": "success",
+    "metrics": {
+      "response_time_ms": 55885,
+      "num_citations": 0,
+      "num_visualizations": 0,
+      "num_follow_up_questions": 0,
+      "has_summary": false,
+      "keywords": []
+    },
+    "error": null
+  },
+  {
+    "query_id": "q015",
+    "query": "Explain backpropagation and gradient descent in neural network training",
+    "status": "success",
+    "metrics": {
+      "response_time_ms": 53589,
+      "num_citations": 0,
+      "num_visualizations": 0,
+      "num_follow_up_questions": 0,
+      "has_summary": false,
+      "keywords": []
+    },
+    "error": null
+  },
+  {
+    "query_id": "q016",
+    "query": "What are common evaluation metrics for machine learning models?",
+    "status": "success",
+    "metrics": {
+      "response_time_ms": 58722,
+      "num_citations": 0,
+      "num_visualizations": 0,
+      "num_follow_up_questions": 0,
+      "has_summary": false,
+      "keywords": []
+    },
+    "error": null
+  },
+  {
+    "query_id": "q017",
+    "query": "How do recommender systems work and what are their challenges?",
+    "status": "success",
+    "metrics": {
+      "response_time_ms": 46637,
+      "num_citations": 0,
+      "num_visualizations": 0,
+      "num_follow_up_questions": 0,
+      "has_summary": false,
+      "keywords": []
+    },
+    "error": null
+  },
+  {
+    "query_id": "q018",
+    "query": "What is tokenization and why is it important in NLP?",
+    "status": "success",
+    "metrics": {
+      "response_time_ms": 44251,
+      "num_citations": 0,
+      "num_visualizations": 0,
+      "num_follow_up_questions": 0,
+      "has_summary": false,
+      "keywords": []
+    },
+    "error": null
+  },
+  {
+    "query_id": "q019",
+    "query": "Explain self-attention versus cross-attention mechanisms",
+    "status": "success",
+    "metrics": {
+      "response_time_ms": 81481,
+      "num_citations": 0,
+      "num_visualizations": 0,
+      "num_follow_up_questions": 0,
+      "has_summary": false,
+      "keywords": []
+    },
+    "error": null
+  },
+  {
+    "query_id": "q020",
+    "query": "How does batch normalization improve neural network training?",
+    "status": "success",
+    "metrics": {
+      "response_time_ms": 40176,
+      "num_citations": 0,
+      "num_visualizations": 0,
+      "num_follow_up_questions": 0,
+      "has_summary": false,
+      "keywords": []
+    },
+    "error": null
+  },
+  {
+    "query_id": "q021",
+    "query": "What are activation functions and why are they essential?",
+    "status": "success",
+    "metrics": {
+      "response_time_ms": 50638,
+      "num_citations": 0,
+      "num_visualizations": 0,
+      "num_follow_up_questions": 0,
+      "has_summary": false,
+      "keywords": []
+    },
+    "error": null
+  },
+  {
+    "query_id": "q022",
+    "query": "Explain overfitting and common regularization techniques",
+    "status": "success",
+    "metrics": {
+      "response_time_ms": 45654,
+      "num_citations": 0,
+      "num_visualizations": 0,
+      "num_follow_up_questions": 0,
+      "has_summary": false,
+      "keywords": []
+    },
+    "error": null
+  },
+  {
+    "query_id": "q023",
+    "query": "Why is multi-head attention effective in transformers?",
+    "status": "success",
+    "metrics": {
+      "response_time_ms": 53918,
+      "num_citations": 0,
+      "num_visualizations": 0,
+      "num_follow_up_questions": 0,
+      "has_summary": false,
+      "keywords": []
+    },
+    "error": null
+  },
+  {
+    "query_id": "q024",
+    "query": "How do large language models handle long context windows?",
+    "status": "success",
+    "metrics": {
+      "response_time_ms": 44433,
+      "num_citations": 0,
+      "num_visualizations": 0,
+      "num_follow_up_questions": 0,
+      "has_summary": false,
+      "keywords": []
+    },
+    "error": null
+  },
+  {
+    "query_id": "q025",
+    "query": "What are loss functions and how do they guide model training?",
+    "status": "success",
+    "metrics": {
+      "response_time_ms": 44874,
+      "num_citations": 0,
+      "num_visualizations": 0,
+      "num_follow_up_questions": 0,
+      "has_summary": false,
+      "keywords": []
+    },
+    "error": null
+  }
+]

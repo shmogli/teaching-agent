@@ -1,0 +1,124 @@
+# Manual Scoring Template for Baseline Evaluation
+#
+# Instructions:
+# 1. Run 5-10 test queries through the system
+# 2. For each response, rate the following criteria on a 1-5 scale:
+#    1 = Poor (doesn't address question at all)
+#    2 = Fair (partially addresses, missing key points)
+#    3 = Good (addresses question well, minor gaps)
+#    4 = Excellent (comprehensive, accurate, well-structured)
+#    5 = Perfect (complete answer, exceptional clarity)
+#
+# 3. Save scores in this file
+# 4. Use for baseline comparison after RLVR implementation
+
+---
+
+# EXAMPLE (remove and add your own scores below)
+- query_id: "q001"
+  query: "What is retrieval-augmented generation?"
+  timestamp: "2026-05-23T20:35:00"
+  system_response: |
+    {Summary of the system response here}
+
+  scores:
+    answer_relevance: 4
+    # Does the response directly answer the question?
+    # 1=No, 2=Partially, 3=Yes, 4=Yes with examples, 5=Comprehensive
+
+    citation_quality: 4
+    # Are the citations correct and helpful?
+    # 1=No citations, 2=Wrong citations, 3=Some correct, 4=All relevant, 5=Perfectly targeted
+
+    completeness: 3
+    # Does the answer cover all major aspects?
+    # 1=Missing key points, 2=Incomplete, 3=Good coverage, 4=Thorough, 5=Exhaustive
+
+    clarity: 4
+    # Is the explanation clear and easy to understand?
+    # 1=Confusing, 2=Hard to follow, 3=Clear, 4=Very clear, 5=Excellent structure
+
+    accuracy: 4
+    # Is the information factually correct?
+    # 1=Incorrect, 2=Mostly wrong, 3=Mostly correct, 4=Accurate, 5=Precise and detailed
+
+  overall_score: 4.0  # Average of above scores
+  notes: "Good explanation with proper citations. Could benefit from more concrete examples."
+  rater: "shilpa"
+
+
+# SCORING GUIDE
+
+# Answer Relevance (1-5)
+# =====================
+# 1: Answers a different question entirely
+# 2: Touches on the topic but misses the main point
+# 3: Addresses the question directly
+# 4: Addresses the question with examples
+# 5: Comprehensive, answers all aspects of the question
+
+# Citation Quality (1-5)
+# ======================
+# 1: No citations or all wrong
+# 2: Citations present but not relevant
+# 3: Some relevant citations, some misses
+# 4: All citations are relevant and helpful
+# 5: Citations perfectly support the answer
+
+# Completeness (1-5)
+# ==================
+# 1: Critically incomplete, missing major concepts
+# 2: Incomplete, missing several important points
+# 3: Covers main points but some aspects missing
+# 4: Thorough coverage of most aspects
+# 5: Exhaustive coverage of all relevant aspects
+
+# Clarity (1-5)
+# =============
+# 1: Very confusing, hard to parse
+# 2: Difficult to follow, poor structure
+# 3: Clear and understandable
+# 4: Very clear, well-structured
+# 5: Excellent organization, easy to follow
+
+# Accuracy (1-5)
+# ==============
+# 1: Contains significant factual errors
+# 2: Mostly incorrect
+# 3: Mostly correct with minor errors
+# 4: Factually accurate
+# 5: Precise, accurate, and well-detailed
+
+
+# ============================================================================
+# ADD YOUR MANUAL SCORES HERE (copy the template above)
+# ============================================================================
+
+# Score query q001
+# - query_id: "q001"
+#   query: "What is retrieval-augmented generation?"
+#   timestamp: "YYYY-MM-DDTHH:MM:SS"
+#   scores:
+#     answer_relevance: [1-5]
+#     citation_quality: [1-5]
+#     completeness: [1-5]
+#     clarity: [1-5]
+#     accuracy: [1-5]
+#   overall_score: [1-5 or average]
+#   notes: "..."
+#   rater: "your name"
+
+
+# ANALYSIS AFTER RLVR
+# ===================
+# After implementing RLVR, re-score the same queries and compare:
+#
+# Metric               | Before RLVR | After RLVR | Delta
+# ==================== | =========== | ========== | =====
+# Answer Relevance     |    X.X      |    X.X     | +X.X
+# Citation Quality     |    X.X      |    X.X     | +X.X
+# Completeness         |    X.X      |    X.X     | +X.X
+# Clarity              |    X.X      |    X.X     | +X.X
+# Accuracy             |    X.X      |    X.X     | +X.X
+# ==================== | =========== | ========== | =====
+# AVERAGE              |    X.X      |    X.X     | +X.X

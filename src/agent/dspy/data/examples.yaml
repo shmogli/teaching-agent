@@ -1,0 +1,598 @@
+- gold_chunk_ids:
+  - W07_V03_C208
+  - W02_V02_C130
+  - W02_V02_C132
+  - W02_V02_C131
+  - W02_V02_C135
+  query: What is RAG and how does it work?
+  subqueries:
+  - What does RAG stand for and what problem does it solve?
+  - How does retrieval work in a RAG system?
+  tool_hints:
+  - lecture_retriever
+  gold_tools:
+  - lecture_retriever
+  query_type: definition
+  difficulty: basic
+  requires_papers: false
+  requires_visualization: true
+- gold_chunk_ids:
+  - W09_V03_C227
+  - W01_V01_C309
+  - W09_V03_C193
+  - W06_V03_C174
+  - W06_V03_C072
+  query: How do embeddings work in semantic search?
+  subqueries:
+  - What are embeddings and how are they created?
+  - How do embeddings enable semantic search similarity?
+  tool_hints:
+  - lecture_retriever
+  - concept_linker
+  gold_tools:
+  - lecture_retriever
+  - concept_linker
+  query_type: explanation
+  difficulty: intermediate
+  requires_papers: false
+  requires_visualization: true
+- gold_chunk_ids:
+  - W01_V01_C571
+  - W09_V02_C060
+  - W09_V03_C027
+  - W09_V02_C101
+  - W12_V01_C098
+  query: What is the difference between fine-tuning and RAG?
+  subqueries:
+  - What is fine-tuning and how does it work?
+  - What is RAG and how does it work?
+  - What are the trade-offs between them?
+  tool_hints:
+  - lecture_retriever
+  - paper_retriever
+  gold_tools:
+  - lecture_retriever
+  - paper_retriever
+  query_type: comparison
+  difficulty: intermediate
+  requires_papers: true
+  requires_visualization: true
+- gold_chunk_ids:
+  - W09_V03_C199
+  - W09_V03_C200
+  - W08_V03_C484
+  - W09_V03_C197
+  - W06_V01_C146
+  query: How do transformer attention mechanisms work?
+  subqueries:
+  - What is attention in neural networks?
+  - How does multi-head attention work?
+  - Why is attention important in transformers?
+  tool_hints:
+  - lecture_retriever
+  - concept_linker
+  gold_tools:
+  - lecture_retriever
+  - concept_linker
+  query_type: explanation
+  difficulty: intermediate
+  requires_papers: true
+  requires_visualization: true
+- gold_chunk_ids:
+  - W01_V01_C715
+  - W04_V03_C028
+  - W02_V01_C291
+  - W01_V01_C713
+  - W01_V01_C719
+  query: Explain agents and tool use in LLMs
+  subqueries:
+  - What is an agent in the context of LLMs?
+  - How do agents use tools and what is tool use?
+  - What is ReAct and how does it work?
+  tool_hints:
+  - lecture_retriever
+  - concept_linker
+  gold_tools:
+  - lecture_retriever
+  - concept_linker
+  query_type: explanation
+  difficulty: intermediate
+  requires_papers: true
+  requires_visualization: true
+- gold_chunk_ids:
+  - W07_V03_C321
+  - W07_V03_C065
+  - W07_V03_C064
+  - W07_V03_C007
+  - W02_V02_C132
+  query: What are the advantages and disadvantages of retrieval-augmented generation?
+  subqueries:
+  - What are the key advantages of RAG?
+  - What are the limitations and challenges of RAG?
+  tool_hints:
+  - lecture_retriever
+  - paper_retriever
+  gold_tools:
+  - lecture_retriever
+  - paper_retriever
+  query_type: comparison
+  difficulty: intermediate
+  requires_papers: true
+  requires_visualization: true
+- gold_chunk_ids:
+  - W01_V01_C351
+  - W01_V01_C346
+  - W01_V01_C350
+  - W03_V03_C069
+  - W01_V01_C352
+  query: How do memory systems work in AI agents?
+  subqueries:
+  - What types of memory exist in AI systems?
+  - How do agents use memory for context and learning?
+  tool_hints:
+  - lecture_retriever
+  - concept_linker
+  gold_tools:
+  - lecture_retriever
+  - concept_linker
+  query_type: explanation
+  difficulty: intermediate
+  requires_papers: false
+  requires_visualization: true
+- gold_chunk_ids:
+  - W03_V02_C162
+  - W04_V01_C028
+  - W08_V03_C293
+  - W04_V01_C057
+  - W03_V02_C165
+  query: What is prompt engineering and why does it matter?
+  subqueries:
+  - What is prompt engineering and its core principles?
+  - How does prompt engineering affect LLM performance?
+  tool_hints:
+  - lecture_retriever
+  - web_search
+  gold_tools:
+  - lecture_retriever
+  query_type: definition
+  difficulty: intermediate
+  requires_papers: false
+  requires_visualization: false
+- gold_chunk_ids:
+  - W08_V02_C120
+  - W08_V02_C122
+  - W12_V01_C080
+  - W10_V02_C025
+  - W09_V03_C239
+  query: Explain vector databases and their role in AI systems
+  subqueries:
+  - What is a vector database and how does it work?
+  - Why are vector databases important for RAG?
+  tool_hints:
+  - lecture_retriever
+  - concept_linker
+  gold_tools:
+  - lecture_retriever
+  - concept_linker
+  query_type: explanation
+  difficulty: intermediate
+  requires_papers: false
+  requires_visualization: true
+- gold_chunk_ids:
+  - W06_V03_C024
+  - W06_V03_C034
+  - W04_V01_C063
+  - W09_V03_C279
+  - W10_V02_C041
+  query: What is the difference between zero-shot, few-shot, and in-context learning?
+  subqueries:
+  - What is zero-shot learning in LLMs?
+  - What is few-shot and in-context learning?
+  - When should each approach be used?
+  tool_hints:
+  - lecture_retriever
+  gold_tools:
+  - lecture_retriever
+  query_type: comparison
+  difficulty: intermediate
+  requires_papers: true
+  requires_visualization: false
+- gold_chunk_ids:
+  - W09_V02_C090
+  - W09_V02_C091
+  - W09_V02_C096
+  - W09_V02_C097
+  - W09_V02_C089
+  query: How does knowledge distillation work?
+  subqueries:
+  - What is knowledge distillation?
+  - How does it transfer knowledge from large to small models?
+  tool_hints:
+  - lecture_retriever
+  - paper_retriever
+  gold_tools:
+  - lecture_retriever
+  - paper_retriever
+  query_type: explanation
+  difficulty: intermediate
+  requires_papers: true
+  requires_visualization: false
+- gold_chunk_ids:
+  - W09_V03_C213
+  - W07_V03_C263
+  - W09_V03_C094
+  - W09_V02_C071
+  - W09_V03_C217
+  query: What are the different types of neural network architectures?
+  subqueries:
+  - What are CNNs and when are they used?
+  - What are RNNs and LSTMs?
+  - How do transformers differ from RNNs?
+  tool_hints:
+  - lecture_retriever
+  - concept_linker
+  gold_tools:
+  - lecture_retriever
+  - concept_linker
+  query_type: explanation
+  difficulty: intermediate
+  requires_papers: true
+  requires_visualization: true
+- gold_chunk_ids:
+  - W09_V02_C053
+  - W09_V02_C056
+  - W09_V02_C054
+  - W09_V02_C083
+  - W09_V03_C102
+  query: Explain the concept of transfer learning
+  subqueries:
+  - What is transfer learning and why is it useful?
+  - How does transfer learning reduce training time?
+  tool_hints:
+  - lecture_retriever
+  - paper_retriever
+  gold_tools:
+  - lecture_retriever
+  - paper_retriever
+  query_type: explanation
+  difficulty: intermediate
+  requires_papers: true
+  requires_visualization: true
+- gold_chunk_ids:
+  - W10_V02_C022
+  - W10_V02_C020
+  - W10_V02_C024
+  - W00_V00_C109
+  - W10_V03_C165
+  query: What is the difference between supervised and unsupervised learning?
+  subqueries:
+  - What is supervised learning and its applications?
+  - What is unsupervised learning?
+  - When should each be used?
+  tool_hints:
+  - lecture_retriever
+  - concept_linker
+  gold_tools:
+  - lecture_retriever
+  - concept_linker
+  query_type: comparison
+  difficulty: basic
+  requires_papers: false
+  requires_visualization: true
+- gold_chunk_ids:
+  - W02_V01_C252
+  - W02_V01_C252
+  - W09_V03_C181
+  - W09_V03_C182
+  - W06_V01_C056
+  query: How do language models generate text?
+  subqueries:
+  - What is the architecture of a language model?
+  - How does text generation work in LLMs?
+  tool_hints:
+  - lecture_retriever
+  - concept_linker
+  gold_tools:
+  - lecture_retriever
+  - concept_linker
+  query_type: explanation
+  difficulty: intermediate
+  requires_papers: false
+  requires_visualization: true
+- gold_chunk_ids:
+  - W10_V02_C026
+  - W10_V02_C027
+  - W09_V03_C137
+  - W10_V02_C028
+  - W10_V02_C131
+  query: Explain backpropagation and gradient descent
+  subqueries:
+  - What is backpropagation?
+  - How does gradient descent optimize neural networks?
+  tool_hints:
+  - lecture_retriever
+  - concept_linker
+  gold_tools:
+  - lecture_retriever
+  - concept_linker
+  query_type: explanation
+  difficulty: intermediate
+  requires_papers: true
+  requires_visualization: true
+- gold_chunk_ids:
+  - W12_V01_C080
+  - W10_V02_C025
+  - W10_V02_C026
+  - W10_V02_C010
+  - W06_V03_C027
+  query: What are evaluation metrics for machine learning models?
+  subqueries:
+  - What is accuracy, precision, recall, and F1 score?
+  - When should each metric be used?
+  tool_hints:
+  - lecture_retriever
+  - web_search
+  gold_tools:
+  - lecture_retriever
+  query_type: definition
+  difficulty: basic
+  requires_papers: false
+  requires_visualization: false
+- gold_chunk_ids:
+  - W10_V03_C040
+  - W00_V00_C021
+  - W12_V01_C030
+  - W00_V00_C022
+  - W04_V02_C128
+  query: How do recommender systems work?
+  subqueries:
+  - What are collaborative filtering and content-based filtering?
+  - How do modern recommender systems use embeddings?
+  tool_hints:
+  - lecture_retriever
+  - paper_retriever
+  gold_tools:
+  - lecture_retriever
+  - paper_retriever
+  query_type: explanation
+  difficulty: intermediate
+  requires_papers: true
+  requires_visualization: true
+- gold_chunk_ids:
+  - W09_V03_C185
+  - W09_V03_C193
+  - W09_V03_C227
+  - W09_V03_C186
+  - W09_V03_C194
+  query: What is the role of tokenization in NLP?
+  subqueries:
+  - What is tokenization and why is it important?
+  - How do different tokenization strategies affect model performance?
+  tool_hints:
+  - lecture_retriever
+  - concept_linker
+  gold_tools:
+  - lecture_retriever
+  - concept_linker
+  query_type: explanation
+  difficulty: basic
+  requires_papers: false
+  requires_visualization: false
+- gold_chunk_ids:
+  - W09_V03_C200
+  - W09_V03_C199
+  - W09_V03_C197
+  - W09_V03_C196
+  - W06_V03_C293
+  query: Explain cross-attention and self-attention mechanisms
+  subqueries:
+  - What is self-attention and how does it work?
+  - What is cross-attention and its use cases?
+  tool_hints:
+  - lecture_retriever
+  - concept_linker
+  gold_tools:
+  - lecture_retriever
+  - concept_linker
+  query_type: explanation
+  difficulty: intermediate
+  requires_papers: true
+  requires_visualization: true
+- gold_chunk_ids:
+  - W09_V02_C314
+  - W10_V02_C010
+  - W09_V03_C094
+  - W12_V01_C081
+  - W09_V02_C071
+  query: How does batch normalization improve neural network training?
+  subqueries:
+  - What is batch normalization?
+  - How does it reduce internal covariate shift?
+  tool_hints:
+  - lecture_retriever
+  - paper_retriever
+  gold_tools:
+  - lecture_retriever
+  - paper_retriever
+  query_type: explanation
+  difficulty: intermediate
+  requires_papers: true
+  requires_visualization: false
+- gold_chunk_ids:
+  - W09_V03_C100
+  - W09_V03_C102
+  - W12_V01_C080
+  - W10_V02_C010
+  - W09_V03_C098
+  query: What are activation functions and their importance?
+  subqueries:
+  - What are common activation functions (ReLU, sigmoid, tanh)?
+  - Why are activation functions essential for neural networks?
+  tool_hints:
+  - lecture_retriever
+  - concept_linker
+  gold_tools:
+  - lecture_retriever
+  - concept_linker
+  query_type: definition
+  difficulty: basic
+  requires_papers: false
+  requires_visualization: true
+- gold_chunk_ids:
+  - W09_V04_C066
+  - W09_V04_C064
+  - W09_V04_C061
+  - W09_V04_C065
+  - W09_V04_C063
+  query: Explain overfitting and regularization techniques
+  subqueries:
+  - What is overfitting and why does it happen?
+  - What are dropout, L1/L2 regularization, and early stopping?
+  tool_hints:
+  - lecture_retriever
+  - concept_linker
+  gold_tools:
+  - lecture_retriever
+  - concept_linker
+  query_type: explanation
+  difficulty: intermediate
+  requires_papers: false
+  requires_visualization: true
+- gold_chunk_ids:
+  - W09_V03_C199
+  - W09_V03_C200
+  - W12_V01_C080
+  - W06_V01_C290
+  - W06_V02_C069
+  query: What is multi-head attention and why is it effective?
+  subqueries:
+  - How does multi-head attention differ from single-head attention?
+  - What are the benefits of using multiple attention heads?
+  tool_hints:
+  - lecture_retriever
+  - concept_linker
+  gold_tools:
+  - lecture_retriever
+  - concept_linker
+  query_type: explanation
+  difficulty: intermediate
+  requires_papers: true
+  requires_visualization: true
+- gold_chunk_ids:
+  - W09_V03_C182
+  - W09_V03_C181
+  - W07_V03_C274
+  - W07_V03_C272
+  - W09_V03_C180
+  query: How do large language models handle context windows?
+  subqueries:
+  - What is a context window in LLMs?
+  - How do transformers manage long sequences?
+  tool_hints:
+  - lecture_retriever
+  - paper_retriever
+  gold_tools:
+  - lecture_retriever
+  - paper_retriever
+  query_type: explanation
+  difficulty: advanced
+  requires_papers: true
+  requires_visualization: true
+- gold_chunk_ids:
+  - W10_V02_C027
+  - W10_V02_C025
+  - W10_V03_C086
+  - W10_V02_C028
+  - W10_V02_C010
+  query: Explain loss functions in deep learning
+  subqueries:
+  - What are common loss functions (MSE, cross-entropy, etc.)?
+  - How do loss functions guide model training?
+  tool_hints:
+  - lecture_retriever
+  - concept_linker
+  gold_tools:
+  - lecture_retriever
+  - concept_linker
+  query_type: explanation
+  difficulty: basic
+  requires_papers: false
+  requires_visualization: false
+- gold_chunk_ids:
+  - W12_V01_C080
+  - W02_V01_C133
+  - W02_V01_C133
+  - W02_V01_C119
+  - W02_V01_C119
+  query: What are the challenges in deploying machine learning models?
+  subqueries:
+  - What are latency and scalability concerns?
+  - How do we handle model drift and monitoring?
+  tool_hints:
+  - lecture_retriever
+  - web_search
+  gold_tools:
+  - lecture_retriever
+  query_type: explanation
+  difficulty: advanced
+  requires_papers: false
+  requires_visualization: false
+- gold_chunk_ids:
+  - W12_V01_C080
+  - W09_V02_C314
+  - W09_V03_C006
+  - W00_V00_C021
+  - W09_V03_C004
+  query: How does data augmentation improve model performance?
+  subqueries:
+  - What are common data augmentation techniques?
+  - How does augmentation reduce overfitting?
+  tool_hints:
+  - lecture_retriever
+  - paper_retriever
+  gold_tools:
+  - lecture_retriever
+  - paper_retriever
+  query_type: explanation
+  difficulty: intermediate
+  requires_papers: true
+  requires_visualization: true
+- gold_chunk_ids:
+  - W06_V01_C143
+  - W12_V03_C077
+  - W09_V02_C149
+  - W02_V01_C190
+  - W02_V01_C190
+  query: Explain the transformer architecture in detail
+  subqueries:
+  - What are the key components of transformers?
+  - How do encoder and decoder work in transformers?
+  tool_hints:
+  - lecture_retriever
+  - concept_linker
+  gold_tools:
+  - lecture_retriever
+  - concept_linker
+  query_type: explanation
+  difficulty: advanced
+  requires_papers: true
+  requires_visualization: true
+- gold_chunk_ids:
+  - W09_V02_C101
+  - W09_V02_C060
+  - W09_V02_C138
+  - W06_V03_C138
+  - W09_V03_C128
+  query: What is the role of hyperparameter tuning in machine learning?
+  subqueries:
+  - What are hyperparameters and how do they affect models?
+  - What are grid search and random search?
+  tool_hints:
+  - lecture_retriever
+  - web_search
+  gold_tools:
+  - lecture_retriever
+  query_type: explanation
+  difficulty: intermediate
+  requires_papers: false
+  requires_visualization: false
