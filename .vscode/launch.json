@@ -1,0 +1,191 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "🧠 Debug Single Query (No Server)",
+      "type": "python",
+      "request": "launch",
+      "program": "${workspaceFolder}/debug_scripts/debug_query.py",
+      "justMyCode": false,
+      "console": "integratedTerminal",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}"
+      },
+      "presentation": {
+        "order": 1,
+        "group": "Backend"
+      },
+      "description": "Debug a single query without starting the FastAPI server. Good for stepping through pipeline.py and agent.py. Modify debug_scripts/debug_query.py to change the test query."
+    },
+    {
+      "name": "🎯 FastAPI Backend (Port 8000)",
+      "type": "python",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": [
+        "src.agent.main:app",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000",
+        "--reload"
+      ],
+      "jinja": true,
+      "justMyCode": false,
+      "console": "integratedTerminal",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src"
+      },
+      "preLaunchTask": "🚀 Load .env into environment",
+      "presentation": {
+        "order": 2,
+        "group": "Backend"
+      },
+      "description": "Debug the main FastAPI server. Set breakpoints in src/agent/main.py or the pipeline. Hit POST /chat to trigger the full agent flow."
+    },
+    {
+      "name": "📡 Debug Lecture Retriever (Port 8001)",
+      "type": "python",
+      "request": "launch",
+      "module": "src.agent.tools.lecture_retriever.server",
+      "justMyCode": false,
+      "console": "integratedTerminal",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src",
+        "MCP_LECTURE_RETRIEVER_PORT": "8001"
+      },
+      "preLaunchTask": "🚀 Load .env into environment",
+      "presentation": {
+        "order": 3,
+        "group": "MCP Servers"
+      },
+      "description": "Debug the lecture_retriever MCP server. Set breakpoints in src/agent/tools/lecture_retriever/qdrant_retriever.py to trace query embedding and Qdrant search."
+    },
+    {
+      "name": "🔗 Debug Concept Linker (Port 8002)",
+      "type": "python",
+      "request": "launch",
+      "module": "src.agent.tools.concept_linker.server",
+      "justMyCode": false,
+      "console": "integratedTerminal",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src",
+        "MCP_CONCEPT_LINKER_PORT": "8002"
+      },
+      "preLaunchTask": "🚀 Load .env into environment",
+      "presentation": {
+        "order": 4,
+        "group": "MCP Servers"
+      },
+      "description": "Debug the concept_linker MCP server. Traces how concepts are linked across lectures."
+    },
+    {
+      "name": "📚 Debug Paper Retriever (Port 8003)",
+      "type": "python",
+      "request": "launch",
+      "module": "src.agent.tools.paper_retriever.server",
+      "justMyCode": false,
+      "console": "integratedTerminal",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src",
+        "MCP_PAPER_RETRIEVER_PORT": "8003"
+      },
+      "preLaunchTask": "🚀 Load .env into environment",
+      "presentation": {
+        "order": 5,
+        "group": "MCP Servers"
+      },
+      "description": "Debug the paper_retriever MCP server. Traces research paper retrieval from Qdrant."
+    },
+    {
+      "name": "🌐 Debug Web Search (Port 8004)",
+      "type": "python",
+      "request": "launch",
+      "module": "src.agent.tools.web_search.server",
+      "justMyCode": false,
+      "console": "integratedTerminal",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src",
+        "MCP_WEB_SEARCH_PORT": "8004"
+      },
+      "preLaunchTask": "🚀 Load .env into environment",
+      "presentation": {
+        "order": 6,
+        "group": "MCP Servers"
+      },
+      "description": "Debug the web_search MCP server. Traces external web search queries."
+    },
+    {
+      "name": "📊 Debug Figure Generator (Port 8005)",
+      "type": "python",
+      "request": "launch",
+      "module": "src.agent.tools.figure_generator.server",
+      "justMyCode": false,
+      "console": "integratedTerminal",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src",
+        "MCP_FIGURE_GENERATOR_PORT": "8005"
+      },
+      "preLaunchTask": "🚀 Load .env into environment",
+      "presentation": {
+        "order": 7,
+        "group": "MCP Servers"
+      },
+      "description": "Debug the figure_generator MCP server. Traces AI diagram generation."
+    },
+    {
+      "name": "▶️ Run Pytest (Unit Tests)",
+      "type": "python",
+      "request": "launch",
+      "module": "pytest",
+      "args": [
+        "tests/",
+        "-v",
+        "--tb=short"
+      ],
+      "justMyCode": false,
+      "console": "integratedTerminal",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src"
+      },
+      "presentation": {
+        "order": 8,
+        "group": "Testing"
+      },
+      "description": "Run pytest with verbose output. Set breakpoints in test files to debug test execution."
+    },
+    {
+      "name": "🚀 Full Stack (Backend + MCP Servers)",
+      "type": "python",
+      "request": "launch",
+      "program": "${workspaceFolder}/debug_scripts/start_all_debug.py",
+      "justMyCode": false,
+      "console": "integratedTerminal",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src"
+      },
+      "preLaunchTask": "🚀 Load .env into environment",
+      "presentation": {
+        "order": 9,
+        "group": "Full Stack"
+      },
+      "description": "Start FastAPI backend + all 5 MCP servers in parallel for debugging the full system."
+    },
+  ],
+  "compounds": [
+    {
+      "name": "🔄 Backend + Lecture Retriever",
+      "configurations": [
+        "🎯 FastAPI Backend (Port 8000)",
+        "📡 Debug Lecture Retriever (Port 8001)"
+      ],
+      "presentation": {
+        "order": 11,
+        "group": "Compound"
+      },
+      "stopAll": true,
+      "preLaunchTask": "🚀 Load .env into environment",
+      "description": "Debug backend + lecture_retriever together. Good for tracing end-to-end query flow."
+    }
+  ]
+}

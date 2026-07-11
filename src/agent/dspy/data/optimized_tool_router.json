@@ -1,0 +1,114 @@
+{
+  "predict": {
+    "traces": [],
+    "train": [],
+    "demos": [
+      {
+        "augmented": true,
+        "query": "How do embeddings work in semantic search?",
+        "reasoning": "The question requires explaining how embeddings function in semantic search, which involves both conceptual understanding and practical mechanisms. Lecture_retriever is ideal for structured educational content, while web_search provides up-to-date examples and tutorials. Concept_linker may help connect related ideas but is less critical here. Paper_retriever is unnecessary for an intermediate-level explanation.",
+        "predicted_tools": [
+          "lecture_retriever",
+          "web_search"
+        ]
+      },
+      {
+        "augmented": true,
+        "query": "What is the difference between fine-tuning and RAG?",
+        "reasoning": "The question asks for an explanation of the difference between two AI/ML concepts. Lecture_retriever will find educational resources explaining both techniques, concept_linker will connect related ideas for clearer comparison, and web_search will gather additional examples and contextual information from diverse sources. Paper_retriever is less relevant here since the query focuses on conceptual explanation rather than academic research.",
+        "predicted_tools": [
+          "lecture_retriever",
+          "concept_linker",
+          "web_search"
+        ]
+      },
+      {
+        "query": "How do transformer attention mechanisms work?",
+        "subqueries": [
+          "What is attention in neural networks?",
+          "How does multi-head attention work?",
+          "Why is attention important in transformers?"
+        ],
+        "tool_hints": [
+          "lecture_retriever",
+          "concept_linker"
+        ],
+        "gold_chunk_ids": [
+          "W09_V03_C199",
+          "W09_V03_C200",
+          "W08_V03_C484",
+          "W09_V03_C197",
+          "W06_V01_C146"
+        ],
+        "gold_tools": [
+          "lecture_retriever",
+          "concept_linker"
+        ],
+        "query_type": "explanation",
+        "difficulty": "intermediate",
+        "requires_papers": true,
+        "requires_visualization": true
+      },
+      {
+        "query": "Explain agents and tool use in LLMs",
+        "subqueries": [
+          "What is an agent in the context of LLMs?",
+          "How do agents use tools and what is tool use?",
+          "What is ReAct and how does it work?"
+        ],
+        "tool_hints": [
+          "lecture_retriever",
+          "concept_linker"
+        ],
+        "gold_chunk_ids": [
+          "W01_V01_C715",
+          "W04_V03_C028",
+          "W02_V01_C291",
+          "W01_V01_C713",
+          "W01_V01_C719"
+        ],
+        "gold_tools": [
+          "lecture_retriever",
+          "concept_linker"
+        ],
+        "query_type": "explanation",
+        "difficulty": "intermediate",
+        "requires_papers": true,
+        "requires_visualization": true
+      }
+    ],
+    "signature": {
+      "instructions": "Analyze the AI/ML query's type (definition, explanation, comparison) and difficulty (basic, intermediate, advanced) to select the most appropriate tools from [lecture_retriever, concept_linker, web_search, paper_retriever]. Provide reasoning for your tool choices while ensuring the selection matches the query's required depth and explanation type.",
+      "fields": [
+        {
+          "prefix": "Query:",
+          "description": "Student's question about AI/ML concepts"
+        },
+        {
+          "prefix": "Query Type:",
+          "description": "Type of question: definition, explanation, or comparison"
+        },
+        {
+          "prefix": "Difficulty:",
+          "description": "Question difficulty: basic, intermediate, or advanced"
+        },
+        {
+          "prefix": "Reasoning:",
+          "description": "Why these tools are best for this query"
+        },
+        {
+          "prefix": "Predicted Tools:",
+          "description": "Best tools to use from: lecture_retriever, concept_linker, paper_retriever, web_search"
+        }
+      ]
+    },
+    "lm": null
+  },
+  "metadata": {
+    "dependency_versions": {
+      "python": "3.12",
+      "dspy": "3.1.3",
+      "cloudpickle": "3.1"
+    }
+  }
+}

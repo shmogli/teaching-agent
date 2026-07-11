@@ -1,0 +1,128 @@
+# Test Query Dataset for RLVR Baseline Measurement
+# 25 diverse questions covering bootcamp curriculum
+# Format: query + expected topics for reference
+
+- id: "q001"
+  query: "What is retrieval-augmented generation?"
+  expected_topics: [RAG, retrieval, generation]
+  difficulty: basic
+
+- id: "q002"
+  query: "How do embeddings enable semantic search?"
+  expected_topics: [embeddings, semantic_search, vectors]
+  difficulty: intermediate
+
+- id: "q003"
+  query: "Compare fine-tuning and RAG approaches for knowledge integration"
+  expected_topics: [fine_tuning, RAG, trade_offs]
+  difficulty: advanced
+
+- id: "q004"
+  query: "Explain how attention mechanisms work in transformers"
+  expected_topics: [attention, transformers, mechanisms]
+  difficulty: intermediate
+
+- id: "q005"
+  query: "What is an AI agent and how does it use tools?"
+  expected_topics: [agents, tool_use, reasoning]
+  difficulty: basic
+
+- id: "q006"
+  query: "Describe different types of memory systems in AI agents"
+  expected_topics: [memory, agents, knowledge_storage]
+  difficulty: intermediate
+
+- id: "q007"
+  query: "What is prompt engineering and why does it matter?"
+  expected_topics: [prompt_engineering, LLM_optimization]
+  difficulty: basic
+
+- id: "q008"
+  query: "Explain vector databases and their role in modern AI systems"
+  expected_topics: [vector_databases, indexing, search]
+  difficulty: intermediate
+
+- id: "q009"
+  query: "What are the differences between zero-shot, few-shot, and in-context learning?"
+  expected_topics: [zero_shot, few_shot, in_context_learning]
+  difficulty: intermediate
+
+- id: "q010"
+  query: "How does knowledge distillation work?"
+  expected_topics: [knowledge_distillation, model_compression]
+  difficulty: intermediate
+
+- id: "q011"
+  query: "What are the main neural network architectures and when to use each?"
+  expected_topics: [CNN, RNN, transformer, architecture_selection]
+  difficulty: advanced
+
+- id: "q012"
+  query: "Explain transfer learning and its practical applications"
+  expected_topics: [transfer_learning, fine_tuning, domain_adaptation]
+  difficulty: intermediate
+
+- id: "q013"
+  query: "What is the difference between supervised and unsupervised learning?"
+  expected_topics: [supervised_learning, unsupervised_learning, learning_paradigms]
+  difficulty: basic
+
+- id: "q014"
+  query: "How do language models generate text?"
+  expected_topics: [language_models, text_generation, decoding]
+  difficulty: intermediate
+
+- id: "q015"
+  query: "Explain backpropagation and gradient descent in neural network training"
+  expected_topics: [backpropagation, gradient_descent, optimization]
+  difficulty: advanced
+
+- id: "q016"
+  query: "What are common evaluation metrics for machine learning models?"
+  expected_topics: [metrics, accuracy, precision, recall, F1]
+  difficulty: basic
+
+- id: "q017"
+  query: "How do recommender systems work and what are their challenges?"
+  expected_topics: [recommender_systems, collaborative_filtering, personalization]
+  difficulty: intermediate
+
+- id: "q018"
+  query: "What is tokenization and why is it important in NLP?"
+  expected_topics: [tokenization, NLP, preprocessing]
+  difficulty: basic
+
+- id: "q019"
+  query: "Explain self-attention versus cross-attention mechanisms"
+  expected_topics: [self_attention, cross_attention, transformers]
+  difficulty: advanced
+
+- id: "q020"
+  query: "How does batch normalization improve neural network training?"
+  expected_topics: [batch_normalization, training_stability, optimization]
+  difficulty: intermediate
+
+- id: "q021"
+  query: "What are activation functions and why are they essential?"
+  expected_topics: [activation_functions, ReLU, sigmoid, nonlinearity]
+  difficulty: basic
+
+- id: "q022"
+  query: "Explain overfitting and common regularization techniques"
+  expected_topics: [overfitting, regularization, dropout, L1_L2]
+  difficulty: intermediate
+
+- id: "q023"
+  query: "Why is multi-head attention effective in transformers?"
+  expected_topics: [multi_head_attention, parallel_computation, representation]
+  difficulty: advanced
+
+- id: "q024"
+  query: "How do large language models handle long context windows?"
+  expected_topics: [context_windows, long_sequences, attention_optimization]
+  difficulty: advanced
+
+- id: "q025"
+  query: "What are loss functions and how do they guide model training?"
+  expected_topics: [loss_functions, optimization, convergence]
+  difficulty: intermediate

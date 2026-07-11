@@ -3,7 +3,6 @@
 ## 1. Full System Flow
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#4A90D9', 'primaryTextColor': '#fff', 'primaryBorderColor': '#2c6fad', 'lineColor': '#6c757d', 'secondaryColor': '#f0f7ff', 'tertiaryColor': '#fff'}}}%%
 flowchart TD
     classDef input     fill:#2c6fad,color:#fff,stroke:#1a4a7a
     classDef frontend  fill:#16a085,color:#fff,stroke:#0e6655
@@ -28,7 +27,7 @@ flowchart TD
     end
 
     subgraph REACT["  🔄  ReAct Loop — Google ADK  "]
-        G["🤖 LlmAgent\nQwen3 via LiteLLM + Ollama"]:::llm
+        G["🤖 LlmAgent\ngpt-oss-120b via LiteLLM + Ray cluster"]:::llm
         G -->|Thought| H{Which tools\nto call?}:::tech
     end
 
@@ -42,7 +41,7 @@ flowchart TD
 
     subgraph INFRA["  🗄️  Infrastructure  "]
         J1[("Qdrant :6333\nvideotranscribe_2026_05_05\nlecture chunks")]:::db
-        J2["Ollama :11434\nqwen3:latest"]:::llm
+        J2["Ray cluster :8123\ngpt-oss-120b (prod)\nOllama :11434 qwen3 (local dev)"]:::llm
     end
 
     subgraph CONTRACT["  📋  7-Part Output Contract  "]
@@ -51,7 +50,7 @@ flowchart TD
         K3[sections\nDetailed answer]:::output
         K4[citations\nYouTube + timestamps]:::output
         K5[generalKnowledgeFlag]:::output
-        K6[followUpQuestions]:::output
+        K6[followUpQuestions\nexactly 3 · always present]:::output
         K7[goDeeper]:::output
     end
 
@@ -69,13 +68,12 @@ flowchart TD
 ## 2. ReAct Loop — Deep Dive
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#8e44ad', 'primaryTextColor': '#fff', 'lineColor': '#6c757d'}}}%%
 sequenceDiagram
     actor Student
     participant Frontend as 🖥️ Frontend
     participant FastAPI as ⚙️ FastAPI
     participant ADK as 🔄 Google ADK
-    participant Qwen as 🤖 Qwen3
+    participant Qwen as 🤖 LLM (gpt-oss-120b)
     participant Tools as 🔧 MCP Tools
     participant Qdrant as 🗄️ Qdrant
 
@@ -108,7 +106,6 @@ sequenceDiagram
 ## 3. Mind Map
 
 ```mermaid
-%%{init: {'theme': 'default'}}%%
 mindmap
   root((🎓 Teaching Agent))
     🖥️ Frontend
@@ -130,7 +127,8 @@ mindmap
     🔄 Orchestration
       Google ADK LlmAgent
       LiteLLM bridge
-      Qwen3 via Ollama
+      gpt-oss-120b via Ray cluster (prod)
+      qwen3 via Ollama (local dev)
       /no_think flag
       ReAct loop
     🔧 MCP Tools
@@ -157,13 +155,15 @@ mindmap
       sections detailed answer
       citations with timestamps
       generalKnowledgeFlag
-      followUpQuestions
+      followUpQuestions exactly 3
       goDeeper
     🗄️ Infrastructure
-      Qdrant Docker port 6333
+      Qdrant remote 10.0.10.58:6333
         videotranscribe_2026_05_05
-      Ollama port 11434
-        qwen3 latest
+      Ray cluster 10.0.10.66:8123
+        gpt-oss-120b production
+      Ollama localhost:11434
+        qwen3 local dev only
     🛠️ Operations
       start.sh full stack startup
       stop.sh graceful shutdown
@@ -210,9 +210,9 @@ mindmap
   └──────────┼───────────────────────────────────────────────────────┘
              │
   ┌──────────▼──────────────────┐    ┌──────────────────────────────┐
-  │  🗄️ Qdrant (port 6333)      │    │  🤖 Qwen3 via Ollama          │
-  │  videotranscribe_2026_05_05 │    │  (port 11434)                │
-  │  768-dim cosine search      │    │  synthesises observations     │
+  │  🗄️ Qdrant (10.0.10.58:6333) │    │  🤖 gpt-oss-120b              │
+  │  videotranscribe_2026_05_05 │    │  Ray cluster :8123 (prod)    │
+  │  768-dim cosine search      │    │  Ollama :11434 (local dev)   │
   └─────────────────────────────┘    └──────────────────────────────┘
                                               │
   ┌───────────────────────────────────────────▼──────────────────────┐
@@ -234,14 +234,15 @@ mindmap
 | Frontend | `src/frontend/` | 3000 | Chat UI · renders 7-part response |
 | Backend | `src/agent/main.py` | 8000 | FastAPI · orchestrates pipeline |
 | Pipeline | `src/agent/orchestrator/pipeline.py` | — | ADK runner · parse JSON output |
-| Agent | `src/agent/orchestrator/agent.py` | — | LlmAgent · LiteLLM → Qwen3 |
+| Agent | `src/agent/orchestrator/agent.py` | — | LlmAgent · LiteLLM → gpt-oss-120b (prod) / qwen3 (local) |
 | lecture_retriever | `src/agent/tools/lecture_retriever/` | 8001 | Qdrant semantic search |
 | concept_linker | `src/agent/tools/concept_linker/` | 8002 | Knowledge graph traversal |
 | paper_retriever | `src/agent/tools/paper_retriever/` | 8003 | Research paper search |
 | web_search | `src/agent/tools/web_search/` | 8004 | External web context |
 | figure_generator | `src/agent/tools/figure_generator/` | 8005 | Diagram generation |
-| Qdrant | Docker | 6333 | Vector store for lecture chunks |
-| Ollama | Native | 11434 | Local LLM (qwen3:latest) |
+| Qdrant | Remote 10.0.10.58 | 6333 | Vector store · lecture chunks + papers |
+| Ray cluster (vLLM) | Remote 10.0.10.66 | 8123 | Production LLM · gpt-oss-120b |
+| Ollama | localhost | 11434 | Local dev LLM · qwen3:latest |
 
 ---
 
@@ -249,10 +250,10 @@ mindmap
 
 | Decision | Choice | Why |
 |---|---|---|
-| LLM | Qwen3 via Ollama | Runs locally · no API cost |
+| LLM | gpt-oss-120b via SV Ray cluster | Production · auto-switches to Ollama/qwen3 for local dev via VLLM_BASE_URL |
 | LLM bridge | LiteLLM + Google ADK | OpenAI-compatible · supports 100+ providers |
 | Tool protocol | MCP over SSE | Independently deployable servers |
-| Thinking mode | `/no_think` suffix | Forces Qwen3 to output JSON directly |
+| Thinking mode | `/no_think` suffix | Suppresses Qwen3 chain-of-thought when using Ollama locally |
 | Output parsing | 3-stage fallback | Handles JSON · markdown fences · thinking prefix |
 | Vector store | Qdrant | Named vectors · filtering · cosine similarity |
 | Embeddings | Jina v2 base en | 768-dim · strong semantic quality |

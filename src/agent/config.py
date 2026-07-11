@@ -1,5 +1,14 @@
+import logging
 from typing import Literal
 from pydantic_settings import BaseSettings, SettingsConfigDict
+import httpx
+
+logger = logging.getLogger(__name__)
+
+# Fallback configuration for local Ollama
+LOCAL_OLLAMA_URL = "http://localhost:11434/v1"
+LOCAL_OLLAMA_API_KEY = "ollama"
+LOCAL_OLLAMA_MODEL_ID = "qwen3:latest"
 
 
 class Settings(BaseSettings):
@@ -10,6 +19,9 @@ class Settings(BaseSettings):
     vllm_base_url: str = "http://localhost:8080/v1"
     vllm_api_key: str = "no-key"
     vllm_model_id: str = "qwen2.5-7b-instruct"
+
+    # Track if we've fallen back to local Ollama
+    _using_fallback: bool = False
 
     # Qdrant
     qdrant_url: str = "http://localhost:6333"
@@ -39,6 +51,40 @@ class Settings(BaseSettings):
     # FastAPI
     agent_host: str = "0.0.0.0"
     agent_port: int = 8000
+
+    def _check_endpoint_reachable(self, url: str, timeout: float = 2.0) -> bool:
+        """Check if an LLM endpoint is reachable via health check."""
+        try:
+            with httpx.Client(timeout=timeout) as client:
+                response = client.get(f"{url.rstrip('/v1')}/health", follow_redirects=True)
+                return response.status_code < 500
+        except Exception as e:
+            logger.debug(f"Endpoint {url} not reachable: {e}")
+            return False
+
+    def _ensure_llm_available(self) -> None:
+        """Check if configured LLM is reachable; fall back to local Ollama if not."""
+        if self._using_fallback:
+            return  # Already attempted fallback
+
+        # If already set to local Ollama, skip check
+        if self.is_local:
+            return
+
+        # Try configured endpoint first
+        if self._check_endpoint_reachable(self.vllm_base_url):
+            logger.info(f"✓ LLM endpoint reachable: {self.vllm_base_url}")
+            return
+
+        # Fallback to local Ollama
+        logger.warning(
+            f"✗ Configured LLM {self.vllm_base_url} unreachable. "
+            f"Falling back to local Ollama at {LOCAL_OLLAMA_URL}"
+        )
+        self.vllm_base_url = LOCAL_OLLAMA_URL
+        self.vllm_api_key = LOCAL_OLLAMA_API_KEY
+        self.vllm_model_id = LOCAL_OLLAMA_MODEL_ID
+        self._using_fallback = True
 
     @property
     def is_local(self) -> bool:

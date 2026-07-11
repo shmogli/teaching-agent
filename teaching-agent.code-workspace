@@ -1,0 +1,21 @@
+{
+	"folders": [
+		{
+			"name": "teaching-agent",
+			"path": "."
+		},
+		{
+			"name": "videotranscribe",
+			"path": "../videotranscribe"
+		},
+		{
+			"name": "sv_rag_pipeline",
+			"path": "../../../SupportVector/FromChandar/sv_rag_pipeline"
+		},
+		{
+			"name": "paper_pipeline",
+			"path": "../../../SupportVector/TeachingAgent/paper_pipeline"
+		}
+	],
+	"settings": {}
+}

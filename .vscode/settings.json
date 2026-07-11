@@ -1,0 +1,52 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+  "python.linting.enabled": true,
+  "python.linting.pylintEnabled": false,
+  "python.linting.flake8Enabled": false,
+  "[python]": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "charliermarsh.ruff"
+  },
+  "python.testing.pytestEnabled": true,
+  "python.testing.pytestArgs": [
+    "tests/"
+  ],
+  "debug.showBreakpointWidget": true,
+  "debug.console.fontSize": 12,
+  "debug.allowBreakpointsEverywhere": true,
+  "debugConsole.wordWrap": true,
+  "editor.rulers": [
+    100
+  ],
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/*.pyc": true,
+    "**/.pytest_cache": true,
+    "**/*.egg-info": true,
+    ".venv": true,
+    "node_modules": true
+  },
+  "search.exclude": {
+    "**/__pycache__": true,
+    ".venv": true,
+    "node_modules": true,
+    "logs": true,
+    "*.pyc": true
+  },
+  "[json]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[markdown]": {
+    "editor.formatOnSave": false
+  },
+  "typescript.enablePromptUseWorkspaceTsdk": true,
+  "markdown.mermaid.theme": "light",
+  "markdown.preview.breaks": true,
+  "markdown.mermaid.maxWidth": 9999
+}
