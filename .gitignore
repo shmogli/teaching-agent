@@ -6,9 +6,10 @@ __pycache__/
 # Virtual environment
 .venv
 
-# Environment variables
+# Environment variables (keep .env.example as the shared template)
 .env
-.env.personal
+.env.*
+!.env.example
 
 # Qdrant snapshots (large binary files)
 snapshots/
