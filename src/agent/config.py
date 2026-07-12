@@ -9,6 +9,7 @@ logger = logging.getLogger(__name__)
 LOCAL_OLLAMA_URL = "http://localhost:11434/v1"
 LOCAL_OLLAMA_API_KEY = "ollama"
 LOCAL_OLLAMA_MODEL_ID = "qwen3:latest"
+LOCAL_QDRANT_URL = "http://localhost:6333"
 
 
 class Settings(BaseSettings):
@@ -22,6 +23,7 @@ class Settings(BaseSettings):
 
     # Track if we've fallen back to local Ollama
     _using_fallback: bool = False
+    _using_qdrant_fallback: bool = False
 
     # Qdrant
     qdrant_url: str = "http://localhost:6333"
@@ -85,6 +87,47 @@ class Settings(BaseSettings):
         self.vllm_api_key = LOCAL_OLLAMA_API_KEY
         self.vllm_model_id = LOCAL_OLLAMA_MODEL_ID
         self._using_fallback = True
+
+    def _check_qdrant_reachable(self, url: str, timeout: float = 2.0) -> bool:
+        """Check whether a Qdrant endpoint is reachable via health check."""
+        try:
+            with httpx.Client(timeout=timeout) as client:
+                response = client.get(f"{url.rstrip('/')}/healthz", follow_redirects=True)
+                return response.status_code < 500
+        except Exception as e:
+            logger.debug(f"Qdrant endpoint {url} not reachable: {e}")
+            return False
+
+    def _ensure_qdrant_available(self) -> None:
+        """Use local Qdrant if configured remote Qdrant is unavailable."""
+        if self._using_qdrant_fallback:
+            return  # Already switched to local fallback
+
+        if self.lecture_retriever_mode != "qdrant":
+            return  # No Qdrant required in mock mode
+
+        # If current endpoint works, keep it.
+        if self._check_qdrant_reachable(self.qdrant_url):
+            return
+
+        # If already pointed to local and it's down, no further fallback possible.
+        if "localhost" in self.qdrant_url or "127.0.0.1" in self.qdrant_url:
+            logger.warning(f"✗ Local Qdrant {self.qdrant_url} is unreachable")
+            return
+
+        # Try local fallback endpoint.
+        if self._check_qdrant_reachable(LOCAL_QDRANT_URL):
+            logger.warning(
+                f"✗ Configured Qdrant {self.qdrant_url} unreachable. "
+                f"Falling back to local Qdrant at {LOCAL_QDRANT_URL}"
+            )
+            self.qdrant_url = LOCAL_QDRANT_URL
+            self._using_qdrant_fallback = True
+        else:
+            logger.warning(
+                f"✗ Configured Qdrant {self.qdrant_url} unreachable and "
+                f"local fallback {LOCAL_QDRANT_URL} is also unavailable"
+            )
 
     @property
     def is_local(self) -> bool:

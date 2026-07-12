@@ -2,7 +2,10 @@ from src.agent.tools.base import make_server
 from src.agent.config import settings
 
 if settings.lecture_retriever_mode == "qdrant":
-    from src.agent.tools.lecture_retriever.qdrant_retriever import retrieve
+    from src.agent.tools.lecture_retriever.qdrant_retriever import retrieve, verify_embedding_model
+    # Fail loudly at boot if the embedding model is missing from the HF cache,
+    # instead of silently returning no results at query time.
+    verify_embedding_model()
 else:
     from src.agent.tools.lecture_retriever.retriever import retrieve
 

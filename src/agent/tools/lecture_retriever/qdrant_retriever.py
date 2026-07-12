@@ -32,6 +32,31 @@ def _model() -> AutoModel:
     return m
 
 
+def verify_embedding_model() -> None:
+    """
+    Fail loudly at startup if the embedding model is not in the local HF cache.
+
+    The model is loaded with local_files_only=True, so a missing cache entry
+    (e.g. after a cache cleanup) would otherwise fail silently at query time:
+    the pipeline falls back to general knowledge and the Sources panel just
+    disappears. Loading here also pre-warms the lru_cached tokenizer/model.
+    """
+    try:
+        _tokenizer()
+        _model()
+    except OSError as e:
+        raise RuntimeError(
+            f"Embedding model '{_EMBEDDING_MODEL}' is not available in the local "
+            f"HuggingFace cache (~/.cache/huggingface/hub). Lecture retrieval "
+            f"cannot work without it. Re-download it with:\n"
+            f"  uv run python -c \"from transformers import AutoTokenizer, AutoModel; "
+            f"AutoTokenizer.from_pretrained('{_EMBEDDING_MODEL}', trust_remote_code=True); "
+            f"AutoModel.from_pretrained('{_EMBEDDING_MODEL}', trust_remote_code=True)\"\n"
+            f"then restart with ./restart.sh\n"
+            f"Original error: {e}"
+        ) from e
+
+
 def _embed_query(query: str) -> list[float]:
     tok = _tokenizer()
     mdl = _model()
@@ -45,6 +70,7 @@ def _embed_query(query: str) -> list[float]:
 
 @lru_cache(maxsize=1)
 def _client() -> QdrantClient:
+    settings._ensure_qdrant_available()
     return QdrantClient(
         url=settings.qdrant_url,
         api_key=settings.qdrant_api_key or None,

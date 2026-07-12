@@ -1,4 +1,5 @@
 import logging
+from contextlib import asynccontextmanager
 
 import edge_tts
 from fastapi import FastAPI, HTTPException
@@ -6,12 +7,32 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 from pydantic import BaseModel
 
+from src.agent.config import settings
 from src.agent.orchestrator.pipeline import run_query
 from src.agent.models.output_contract import ChatTurn
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
-app = FastAPI(title="Teaching Agent API", version="0.1.0")
+logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Fail loudly at boot if the embedding model is missing from the HF cache —
+    # otherwise lecture retrieval fails silently at query time and the Sources
+    # panel just disappears (see verify_embedding_model docstring).
+    if settings.lecture_retriever_mode == "qdrant":
+        from src.agent.tools.lecture_retriever.qdrant_retriever import verify_embedding_model
+        try:
+            verify_embedding_model()
+            logger.info("✓ Embedding model verified and pre-warmed")
+        except RuntimeError:
+            logger.critical("✗ STARTUP CHECK FAILED — embedding model missing", exc_info=True)
+            raise
+    yield
+
+
+app = FastAPI(title="Teaching Agent API", version="0.1.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
