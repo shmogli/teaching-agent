@@ -5,7 +5,7 @@ import { BlockDiagramSvg } from "@/components/diagrams/BlockDiagramSvg";
 import { ConceptMapSvg } from "@/components/diagrams/ConceptMapSvg";
 
 function ReactVizFrame({ title, reactCode }: { title: string; reactCode: string }) {
-  // Strip markdown fences and import/export statements Claude may include
+  // Strip markdown fences Claude may include around the code block
   let clean = (reactCode || "").trim();
   if (clean.startsWith("```")) {
     const lines = clean.split("\n");
@@ -15,10 +15,9 @@ function ReactVizFrame({ title, reactCode }: { title: string; reactCode: string 
   }
   // Safety: if backend partially stripped fences and left a bare language identifier as the first line
   clean = clean.replace(/^(javascript|jsx|tsx|js)\n/, "");
-  clean = clean
-    .replace(/^\s*import\s[^\n]*/gm, "")
-    .replace(/^\s*export\s+default\s+/gm, "")
-    .replace(/^\s*export\s+\{[^}]*\}\s*;?/gm, "");
+  // Any import/export statements (including multi-line named imports, which a
+  // line-based regex can't safely strip) are handled by Babel's AST-based
+  // transform-modules-commonjs plugin below, then resolved via a `require` shim.
 
   // JSON-encode for safe HTML injection; prevent </script from terminating the tag
   const jsonSrc = JSON.stringify(clean).replace(/<\/script/gi, "<\\/script");
@@ -51,13 +50,34 @@ function ReactVizFrame({ title, reactCode }: { title: string; reactCode: string 
     window.onerror = function(msg, s, l, c, err) { showErr(err ? err.message : msg); return true; };
     window.addEventListener('load', function() {
       try {
-        var compiled = Babel.transform(__src, { presets: ['react'] }).code;
-        // new Function receives React hooks as explicit args — no cross-origin eval issues
+        // transform-modules-commonjs converts any import/export statements Claude
+        // includes (despite being told not to) into require()/exports calls via a
+        // real parser, so multi-line imports are handled correctly.
+        var compiled = Babel.transform(__src, {
+          // runtime: 'classic' compiles JSX to React.createElement(...) calls using the
+          // global React — the default 'automatic' runtime instead emits its own
+          // import of react/jsx-runtime, which our require() shim can't resolve.
+          presets: [['react', { runtime: 'classic' }]],
+          plugins: ['transform-modules-commonjs'],
+        }).code;
+        var __module = { exports: {} };
+        function require(name) {
+          if (name === 'react') return React;
+          if (name === 'react-dom' || name === 'react-dom/client') return ReactDOM;
+          throw new Error('Cannot resolve module "' + name + '"');
+        }
+        // new Function receives React hooks and a require/module shim as explicit args
         var run = new Function(
-          'React', 'useState', 'useEffect', 'useRef', 'useMemo', 'useCallback',
-          compiled + '\\n; if (typeof App !== "undefined") return App; throw new Error("Component named App not found in generated code.");'
+          'React', 'useState', 'useEffect', 'useRef', 'useMemo', 'useCallback', 'require', 'module', 'exports',
+          compiled + '\\n; if (typeof App !== "undefined") return App;' +
+          ' if (module.exports && module.exports.default) return module.exports.default;' +
+          ' if (typeof module.exports === "function") return module.exports;' +
+          ' throw new Error("Component named App not found in generated code.");'
         );
-        var App = run(React, React.useState, React.useEffect, React.useRef, React.useMemo, React.useCallback);
+        var App = run(
+          React, React.useState, React.useEffect, React.useRef, React.useMemo, React.useCallback,
+          require, __module, __module.exports
+        );
         document.getElementById('loading').style.display = 'none';
         ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
       } catch (e) { showErr(e.message || String(e)); }
